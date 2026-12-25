@@ -11,7 +11,7 @@ from sqlalchemy import inspect, text
 
 load_dotenv()
 
-from app.api import ai, auth, cart, contact, products, recommendations, reviews, search, settings, notifications, virtual_tryon
+from app.api import ai, auth, cart, contact, products, recommendations, reviews, search, settings, notifications
 from app.admin.users import routes as admin_user_routes
 from app.categories import routes as category_routes
 from app.db.base import Base, SessionLocal, engine
@@ -143,6 +143,9 @@ app.add_middleware(
 
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
+if engine.dialect.name == "postgresql" and inspect(engine).has_table("style_profiles"):
+    from app.api import pfa
+    app.include_router(pfa.router)
 app.include_router(ai.router)
 app.include_router(auth.router)
 app.include_router(admin_user_routes.router)
@@ -156,7 +159,6 @@ app.include_router(settings.router)
 app.include_router(cart.router)
 app.include_router(contact.router)
 app.include_router(notifications.router)
-app.include_router(virtual_tryon.router)
 
 
 @app.exception_handler(RequestValidationError)

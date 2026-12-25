@@ -1,13 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import AdminNavbar from "@/components/Navbar";
 import PublicNavbar from "@/app/components/Navbar";
 import Sidebar from "@/components/Sidebar";
 import { useAuthStore } from "@/lib/auth";
-import type { User } from "@/lib/api";
-import NotFound from "@/app/not-found";
 
 const dashboardPrefixes = [
   "/dashboard",
@@ -70,11 +69,34 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const isAdmin = user?.role?.toUpperCase() === "ADMIN";
 
   if (!isAdmin) {
+    const loginHref = `/auth/login?next=${encodeURIComponent(pathname)}`;
+
     return (
       <div className={darkMode ? "dark" : ""}>
         <div className="min-h-screen bg-slate-50 text-slate-950 dark:bg-slate-950 dark:text-white">
           <PublicNavbar />
-          <NotFound />
+          <main className="flex min-h-[calc(100vh-60px)] items-center justify-center px-4 text-center">
+            <section className="max-w-md">
+              <p className="mb-3 text-[10px] font-medium uppercase tracking-widest text-slate-400">
+                Admin area
+              </p>
+              <h1 className="mb-3 text-[22px] font-medium">
+                Admin access required
+              </h1>
+              <p className="mb-6 text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
+                {user
+                  ? "Your account does not have permission to access this page."
+                  : "Sign in with an administrator account to continue."}
+              </p>
+              <Link
+                href={user ? "/" : loginHref}
+                className="inline-flex h-10 items-center justify-center rounded-lg bg-slate-950 px-5 text-[13px] font-medium text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
+                style={{ textDecoration: "none" }}
+              >
+                {user ? "Go Back Home" : "Sign in"}
+              </Link>
+            </section>
+          </main>
         </div>
       </div>
     );

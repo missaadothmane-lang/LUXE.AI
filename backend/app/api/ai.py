@@ -1,6 +1,8 @@
 import json
 import os
-from fastapi import APIRouter, Depends, Query
+from typing import Literal
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.api.ai_schemas import (
@@ -16,6 +18,7 @@ from app.api.ai_schemas import (
     StyleQuizResponse,
 )
 from app.api.auth import get_admin_user
+from app.api.pfa import optional_member, remember
 from app.db.base import get_db
 from app.db.schemas import ProductOut
 from app.models.category import Category
@@ -24,18 +27,59 @@ from app.models.setting import AppSetting
 from app.models.user import User
 from app.models.search_log import SearchLog
 from app.services.ai_service import (
+    build_collection_quiz_steps,
     build_quiz_steps,
     build_style_profile,
     generate_chatbot_reply,
     intelligent_search,
     rank_products,
 )
+from app.services.visual_search import IMAGE_ERRORS, MAX_PHOTO_BYTES, decode_photo, search_by_photo
 
 router = APIRouter(prefix="/api/ai", tags=["ai"])
 
 
+class VisualSearchResults(BaseModel):
+    matches: list[ProductOut]
+    alternative: ProductOut | None
+
+
+@router.post("/visual-search", response_model=list[ProductOut] | VisualSearchResults)
+def visual_search(
+    photo: UploadFile = File(...),
+    section: Literal["hoodies", "vestes", "pantalons", "accessoires"] = Form(...),
+    max_price: float | None = Form(default=None, ge=0, le=1_000_000),
+    include_alternative: bool = False,
+    db: Session = Depends(get_db),
+):
+    data = photo.file.read(MAX_PHOTO_BYTES + 1)
+    if len(data) > MAX_PHOTO_BYTES:
+        raise HTTPException(status_code=413, detail="Choisissez une photo de 4 Mo maximum.")
+    try:
+        image = decode_photo(data)
+    except IMAGE_ERRORS as exc:
+        raise HTTPException(
+            status_code=422,
+            detail="Choisissez une photo JPG, PNG, WebP ou AVIF valide de 16 mégapixels maximum.",
+        ) from exc
+
+    candidates = db.query(Product).filter(
+        Product.stock > 0,
+        Product.store_section == section,
+        Product.category.notin_(("Beauty", "Parfums", "Soins")),
+    )
+    if max_price is not None:
+        candidates = candidates.filter(Product.price <= max_price)
+    products = candidates.all()
+    result = search_by_photo(image, products)
+    if result is None:
+        raise HTTPException(status_code=503, detail="Les photos du catalogue sont temporairement indisponibles.")
+    matches, alternative = result
+    return {"matches": matches, "alternative": alternative} if include_alternative else matches
+
+
 @router.post("/style-quiz", response_model=StyleQuizResponse)
-def analyze_style_quiz(payload: StyleQuizAnswers, db: Session = Depends(get_db)):
+def analyze_style_quiz(payload: StyleQuizAnswers, db: Session = Depends(get_db), member=Depends(optional_member)):
     products = db.query(Product).all()
     categories = db.query(Category).order_by(Category.name.asc()).all()
 
@@ -51,6 +95,18 @@ def analyze_style_quiz(payload: StyleQuizAnswers, db: Session = Depends(get_db))
     if not steps:
         steps = build_quiz_steps(products, [c.name for c in categories])
 
+    if payload.primary_piece is not None:
+        steps = build_collection_quiz_steps()
+        allowed = {step["id"]: {option["value"] for option in step["options"]} for step in steps}
+        complements = (payload.outfit_categories or "").split(",")
+        if (
+            any(getattr(payload, key) not in options for key, options in allowed.items() if key != "outfit_categories")
+            or not set(complements) <= allowed["outfit_categories"]
+            or payload.primary_piece in complements
+            or len(set(complements)) != len(complements)
+        ):
+            raise HTTPException(status_code=422, detail="Vérifiez les réponses du quiz et choisissez au moins un rayon complémentaire.")
+
     use_gemini_setting = db.query(AppSetting).filter(AppSetting.key == "style_quiz_use_gemini").first()
     use_gemini = use_gemini_setting.value.lower() == "true" if use_gemini_setting else False
 
@@ -60,6 +116,20 @@ def analyze_style_quiz(payload: StyleQuizAnswers, db: Session = Depends(get_db))
         step_id = step.get("id")
         ans_val = getattr(payload, step_id, None) if step_id else None
         if step_id and ans_val:
+            if step_id == "outfit_categories":
+                selected_values = [value.strip() for value in ans_val.split(",") if value.strip()]
+                selected_options = [
+                    option
+                    for option in step.get("options", [])
+                    if option.get("value") in selected_values
+                ]
+                resolved_answers[step_id] = {
+                    "value": ans_val,
+                    "label": ", ".join(option.get("label", "") for option in selected_options),
+                    "hint": ", ".join(option.get("hint", "") for option in selected_options),
+                    "step_title": step.get("title", ""),
+                }
+                continue
             option = next((opt for opt in step.get("options", []) if opt.get("value") == ans_val), None)
             if option:
                 resolved_answers[step_id] = {
@@ -76,18 +146,26 @@ def analyze_style_quiz(payload: StyleQuizAnswers, db: Session = Depends(get_db))
                     "step_title": step.get("title", "")
                 }
 
+    answers = payload.model_dump()
+    if payload.primary_piece is not None:
+        answers["outfit_categories"] = ",".join([payload.primary_piece, *complements])
     profile_data = build_style_profile(
-        payload.model_dump(),
+        answers,
         products,
         [category.name for category in categories],
         resolved_answers=resolved_answers,
         use_gemini=use_gemini
     )
-    return StyleQuizResponse(profile=StyleProfile(**profile_data))
+    result = StyleQuizResponse(profile=StyleProfile(**profile_data))
+    remember(db, member, profile=result.profile.model_dump(mode="json"))
+    return result
 
 
 @router.get("/style-quiz", response_model=StyleQuizConfigResponse)
-def style_quiz_config(db: Session = Depends(get_db)):
+def style_quiz_config(db: Session = Depends(get_db), collection: bool = False):
+    if collection:
+        return StyleQuizConfigResponse(steps=build_collection_quiz_steps())
+
     config_setting = db.query(AppSetting).filter(AppSetting.key == "style_quiz_config").first()
     if config_setting:
         try:
@@ -159,10 +237,12 @@ def update_admin_quiz_settings(
 
 
 @router.post("/recommendations", response_model=list[ProductOut])
-def ai_recommendations(payload: AiRecommendationRequest, db: Session = Depends(get_db)):
+def ai_recommendations(payload: AiRecommendationRequest, db: Session = Depends(get_db), member=Depends(optional_member)):
     products = db.query(Product).all()
     profile = payload.profile.model_dump() if payload.profile else None
-    return rank_products(products, profile, payload.limit)
+    result = rank_products(products, profile, payload.limit, strict=payload.strict)
+    remember(db, member, products=result)
+    return result
 
 
 @router.get("/recommendations", response_model=list[ProductOut])
@@ -197,7 +277,10 @@ def ai_search_get(
 
 
 @router.post("/chat", response_model=ChatbotResponse)
-def ai_chat(payload: ChatbotRequest, db: Session = Depends(get_db)):
+def ai_chat(payload: ChatbotRequest, db: Session = Depends(get_db), member=Depends(optional_member), save_history: bool = False):
     products = db.query(Product).all()
     profile = payload.profile.model_dump() if payload.profile else None
-    return generate_chatbot_reply(payload.message, products, profile)
+    result = generate_chatbot_reply(payload.message, products, profile)
+    if save_history:
+        remember(db, member, exchange=(payload.message,result["reply"]))
+    return result

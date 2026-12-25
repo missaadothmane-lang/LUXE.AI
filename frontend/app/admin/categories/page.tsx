@@ -7,6 +7,7 @@ import { Pencil, Trash2, Loader2 } from "lucide-react";
 import { apiFetch, type Category, type CategoryInput, type User } from "@/lib/api";
 import { categoryImage } from "@/lib/categories";
 import Pagination from "@/components/Pagination";
+import Modal from "@/components/Modal";
 
 const emptyCategory: CategoryInput = { name: "", description: "", image: "" };
 type CategoryImageUploadResponse = { image: string };
@@ -24,9 +25,17 @@ export default function AdminCategoriesPage() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [error, setError] = useState("");
+  const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [destinationId, setDestinationId] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [notice, setNotice] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
+  const categoryToDelete = categories.find((category) => category.id === deleteId);
+  const hasProducts = (categoryToDelete?.product_count ?? 0) > 0;
+  const destinations = categories.filter((category) => category.id !== deleteId);
 
   const imagePreview = useMemo(
     () => (imageFile ? URL.createObjectURL(imageFile) : ""),
@@ -102,15 +111,32 @@ export default function AdminCategoriesPage() {
     setImageFile(null);
   };
 
-  const deleteCategory = async (categoryId: number) => {
-    if (!window.confirm("Delete this category?")) return;
+  const deleteCategory = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!categoryToDelete || deleting || (hasProducts && !destinationId)) return;
+    setDeleting(true);
+    setDeleteError("");
+    setNotice("");
+    const destination = destinations.find((category) => String(category.id) === destinationId);
+    const path = `/api/admin/categories/${categoryToDelete.id}`;
     try {
-      await apiFetch(`/api/admin/categories/${categoryId}`, { method: "DELETE" });
-      await loadCategories();
-      if (editingId === categoryId) resetForm();
+      await apiFetch(destination ? `${path}?move_to_id=${destination.id}` : path, { method: "DELETE" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Category delete failed");
+      setDeleteError(err instanceof Error ? err.message : "La suppression a échoué.");
+      await loadCategories().catch(() => undefined);
+      setDeleting(false);
+      return;
     }
+    setDeleteId(null);
+    setDeleting(false);
+    if (editingId === categoryToDelete.id) resetForm();
+    const remaining = categories.filter((category) => category.id !== categoryToDelete.id);
+    setCategories(remaining);
+    setCurrentPage((page) => Math.min(page, Math.max(1, Math.ceil(remaining.length / pageSize))));
+    setNotice(destination
+      ? `Catégorie « ${categoryToDelete.name} » supprimée. Produits déplacés vers « ${destination.name} ».`
+      : `Catégorie « ${categoryToDelete.name} » supprimée.`);
+    await loadCategories().catch(() => undefined);
   };
 
   if (!loaded) return (
@@ -245,6 +271,45 @@ export default function AdminCategoriesPage() {
         </form>
       </section>
 
+      {notice && <p role="status" className="mb-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
+
+      {categoryToDelete && (
+        <Modal title={`Supprimer « ${categoryToDelete.name} »`} onClose={() => {
+          if (!deleting) setDeleteId(null);
+        }}>
+          <form onSubmit={deleteCategory} className="space-y-4">
+            {hasProducts ? (
+              <>
+                <p className="text-sm">Produits à déplacer avant la suppression : {categoryToDelete.product_count}.</p>
+                <label htmlFor="destination-category" className={labelClass}>Catégorie de destination</label>
+                <select
+                  id="destination-category"
+                  value={destinationId}
+                  onChange={(event) => setDestinationId(event.target.value)}
+                  className={inputClass}
+                  required
+                  disabled={deleting || destinations.length === 0}
+                >
+                  <option value="">Choisir une catégorie</option>
+                  {destinations.map((category) => (
+                    <option key={category.id} value={category.id}>{category.name}</option>
+                  ))}
+                </select>
+                {destinations.length === 0 && <p className="text-sm">Créez d’abord une catégorie de destination.</p>}
+              </>
+            ) : <p className="text-sm">Cette catégorie ne contient aucun produit.</p>}
+            {deleteError && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{deleteError}</p>}
+            <button
+              type="submit"
+              disabled={deleting || (hasProducts && !destinationId)}
+              className="rounded-lg bg-red-700 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+            >
+              {deleting ? "Suppression…" : hasProducts ? "Déplacer les produits et supprimer" : "Supprimer la catégorie"}
+            </button>
+          </form>
+        </Modal>
+      )}
+
       {/* Table */}
       <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
         <div className="overflow-x-auto">
@@ -302,7 +367,13 @@ export default function AdminCategoriesPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => deleteCategory(category.id)}
+                        aria-label={`Supprimer ${category.name}`}
+                        onClick={() => {
+                          setDeleteId(category.id);
+                          setDestinationId("");
+                          setDeleteError("");
+                          setError("");
+                        }}
                         className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-red-400 transition hover:border-red-300 hover:text-red-600 dark:border-slate-700"
                       >
                         <Trash2 className="h-3.5 w-3.5" />

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type * as THREE from "three";
+import { clearProductBackdrop, productDisplayImage } from "@/lib/product-backdrop";
+import ProductCutoutImage from "@/components/ProductCutoutImage";
 import { apiFetch, money, type Product as ApiProduct } from "@/lib/api";
 
 /* ─── Types & Room Catalogs ────────────────────────────────────────────────── */
@@ -46,12 +48,11 @@ const SECTION_LABELS: Record<WallSection, string> = {
   accessoires: "Accessoires",
 };
 
-const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
+const ROOM_ITEMS: Record<RoomGender, Omit<StoreItem, "dbId">[]> = {
   homme: [
     /* ── Mur 1 : Hoodies Homme ── */
     {
       id: "h-hoodie-1",
-      dbId: 8,
       matchNames: ["Dual Hood Oversized Sweatshirt", "Dual Hood Oversized"],
       cat: "hoodies",
       title: "Dual Hood Oversized",
@@ -71,7 +72,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "h-hoodie-2",
-      dbId: 9,
       matchNames: ["Village Royale Collegiate Sweatshirt", "Village Royale Collegiate"],
       cat: "hoodies",
       title: "Village Royale Collegiate",
@@ -91,7 +91,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "h-hoodie-3",
-      dbId: 10,
       matchNames: ["Trackhawks Demons Washed Hoodie", "Trackhawks Demons"],
       cat: "hoodies",
       title: "Trackhawks Demons",
@@ -111,7 +110,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "h-hoodie-4",
-      dbId: 8,
       matchNames: [],
       cat: "hoodies",
       title: "Atelier Noir Essential",
@@ -133,8 +131,7 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     /* ── Mur 2 : Vestes Homme ── */
     {
       id: "h-veste-1",
-      dbId: 4,
-      matchNames: ["Merino Wool Overcoat"],
+      matchNames: ["Bomber Technique Olive"],
       cat: "vestes",
       title: "Bomber Laine Olive",
       price: 245,
@@ -152,7 +149,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "h-veste-2",
-      dbId: 4,
       matchNames: [],
       cat: "vestes",
       title: "Blazer Tailleur Noir",
@@ -171,7 +167,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "h-veste-3",
-      dbId: 4,
       matchNames: [],
       cat: "vestes",
       title: "Blouson Cuir Espresso",
@@ -190,7 +185,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "h-veste-4",
-      dbId: 4,
       matchNames: [],
       cat: "vestes",
       title: "Bomber Laine Camel",
@@ -212,8 +206,7 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     /* ── Mur 3 : Pantalons Homme ── */
     {
       id: "h-pant-1",
-      dbId: 8,
-      matchNames: [],
+      matchNames: ["Pantalon Plissé Laine Noir"],
       cat: "pantalons",
       title: "Pantalon Plissé Noir",
       price: 165,
@@ -231,8 +224,7 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "h-pant-2",
-      dbId: 9,
-      matchNames: [],
+      matchNames: ["Chino Décontracté Sable"],
       cat: "pantalons",
       title: "Chino Décontracté Sable",
       price: 135,
@@ -250,7 +242,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "h-pant-3",
-      dbId: 10,
       matchNames: [],
       cat: "pantalons",
       title: "Pantalon Indigo Atelier",
@@ -270,7 +261,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "h-pant-4",
-      dbId: 8,
       matchNames: [],
       cat: "pantalons",
       title: "Chino Olive Tailleur",
@@ -292,7 +282,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     /* ── Mur 4 : Accessoires Homme (Pegboard inchangé) ── */
     {
       id: "h-acc-1",
-      dbId: 6,
       matchNames: ["Aero Frame Shades"],
       cat: "accessoires",
       title: "Aero Frame Shades",
@@ -311,7 +300,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "h-acc-2",
-      dbId: 5,
       matchNames: ["Luna Bangle Watch"],
       cat: "accessoires",
       title: "Luna Bangle Watch",
@@ -327,7 +315,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "h-acc-3",
-      dbId: 1,
       matchNames: ["Titanium Series Watch"],
       cat: "accessoires",
       title: "Titanium Series Watch",
@@ -347,7 +334,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     /* ── Mur 1 : Hoodies Femme ── */
     {
       id: "f-hoodie-1",
-      dbId: 9,
       matchNames: [],
       cat: "hoodies",
       title: "Hoodie Cropped Crème",
@@ -367,7 +353,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "f-hoodie-2",
-      dbId: 9,
       matchNames: [],
       cat: "hoodies",
       title: "Hoodie Rose Poudré",
@@ -387,7 +372,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "f-hoodie-3",
-      dbId: 8,
       matchNames: [],
       cat: "hoodies",
       title: "Hoodie Sauge Atelier",
@@ -407,7 +391,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "f-hoodie-4",
-      dbId: 10,
       matchNames: [],
       cat: "hoodies",
       title: "Hoodie Velours Noir",
@@ -429,7 +412,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     /* ── Mur 2 : Vestes Femme ── */
     {
       id: "f-veste-1",
-      dbId: 4,
       matchNames: ["Merino Wool Overcoat"],
       cat: "vestes",
       title: "Manteau Laine Mérinos",
@@ -448,10 +430,9 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "f-veste-2",
-      dbId: 4,
       matchNames: [],
       cat: "vestes",
-      title: "Blazer Tailleur Noir",
+      title: "Blazer Tailleur Noir Femme",
       price: 380,
       kind: "Coupe Cintrée · Revers Satin",
       image: "/images/veste-blazer.jpg",
@@ -467,7 +448,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "f-veste-3",
-      dbId: 4,
       matchNames: [],
       cat: "vestes",
       title: "Blouson Cuir Bordeaux",
@@ -487,7 +467,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "f-veste-4",
-      dbId: 4,
       matchNames: [],
       cat: "vestes",
       title: "Veste Courte Sable",
@@ -509,7 +488,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     /* ── Mur 3 : Pantalons Femme ── */
     {
       id: "f-pant-1",
-      dbId: 8,
       matchNames: [],
       cat: "pantalons",
       title: "Palazzo Taille Haute Noir",
@@ -528,7 +506,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "f-pant-2",
-      dbId: 9,
       matchNames: [],
       cat: "pantalons",
       title: "Pantalon Fluide Écru",
@@ -548,7 +525,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "f-pant-3",
-      dbId: 9,
       matchNames: [],
       cat: "pantalons",
       title: "Pantalon Tailleur Sable",
@@ -564,7 +540,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "f-pant-4",
-      dbId: 10,
       matchNames: [],
       cat: "pantalons",
       title: "Pantalon Bordeaux Couture",
@@ -586,7 +561,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     /* ── Mur 4 : Accessoires Femme (Pegboard même style) ── */
     {
       id: "f-acc-1",
-      dbId: 2,
       matchNames: ["Essence Nuit Fragrance"],
       cat: "accessoires",
       title: "Essence Nuit Fragrance",
@@ -602,7 +576,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "f-acc-2",
-      dbId: 5,
       matchNames: [],
       cat: "accessoires",
       title: "Sac Sculptural Cuir",
@@ -621,7 +594,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "f-acc-3",
-      dbId: 6,
       matchNames: ["Aero Frame Shades"],
       cat: "accessoires",
       title: "Aero Frame Shades",
@@ -637,7 +609,6 @@ const ROOM_ITEMS: Record<RoomGender, StoreItem[]> = {
     },
     {
       id: "f-acc-4",
-      dbId: 5,
       matchNames: ["Luna Bangle Watch"],
       cat: "accessoires",
       title: "Luna Bangle Watch",
@@ -784,54 +755,6 @@ const CSS = `
   pointer-events: none;
 }
 
-.vs3-menu {
-  position: absolute;
-  left: 50%;
-  bottom: clamp(16px, 3.2svh, 30px);
-  transform: translateX(-50%);
-  z-index: 6;
-  display: flex;
-  gap: 2px;
-  padding: 4px;
-  max-width: calc(100% - 24px);
-  overflow-x: auto;
-  scrollbar-width: none;
-  background: rgba(255, 255, 255, 0.84);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  backdrop-filter: blur(16px) saturate(1.4);
-  border-radius: 999px;
-  box-shadow: 0 1px 0 rgba(0,0,0,0.04), 0 10px 30px rgba(20,20,20,0.14);
-}
-.vs3-menu::-webkit-scrollbar { display: none; }
-.vs3-menu button {
-  flex: none;
-  padding: 9px 16px;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 500;
-  color: rgba(17, 17, 17, 0.65);
-  transition: background 0.25s, color 0.25s;
-}
-.vs3-menu button:hover { color: #111; }
-.vs3-menu button.is-on { background: #111; color: #fff; }
-.vs3-hint {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(clamp(16px, 3.2svh, 30px) + 54px);
-  z-index: 3;
-  text-align: center;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.88);
-  text-shadow: 0 1px 8px rgba(0,0,0,0.48);
-  pointer-events: none;
-  transition: opacity 0.5s;
-}
-.vs3:not(.is-store) .vs3-hint { opacity: 0; }
 .vs3-cap {
   position: absolute;
   left: 0;
@@ -1122,7 +1045,6 @@ const CSS = `
     touch-action: pan-x;
   }
   .vs3.is-open .vs3-panel { transform: none; }
-  .vs3.is-open .vs3-menu { opacity: 0; pointer-events: none; }
   .vs3-grab { display: block; width: 36px; height: 4px; margin: 0 auto 6px; border-radius: 4px; background: rgba(17,17,17,0.18); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1152,7 +1074,7 @@ function loadBoutiqueTexture(
       const iw = img.naturalWidth || img.width || 600;
       const ih = img.naturalHeight || img.height || 750;
 
-      if (mode === "svg") {
+      if (mode === "svg" && url.endsWith(".svg")) {
         const c = document.createElement("canvas");
         c.width = iw;
         c.height = ih;
@@ -1175,18 +1097,13 @@ function loadBoutiqueTexture(
         c.height = h;
         const ctx = c.getContext("2d");
         if (ctx) {
-          const r = Math.min(28, Math.round(Math.min(w, h) * 0.08));
-          ctx.save();
-          ctx.beginPath();
-          ctx.roundRect(4, 4, w - 8, h - 8, r);
-          ctx.clip();
           ctx.drawImage(img, 0, 0, w, h);
-          ctx.restore();
-          ctx.strokeStyle = "rgba(239, 229, 207, 0.34)";
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.roundRect(6, 6, w - 12, h - 12, Math.max(4, r - 2));
-          ctx.stroke();
+          try {
+            const pixels = ctx.getImageData(0, 0, w, h);
+            if (clearProductBackdrop(pixels)) ctx.putImageData(pixels, 0, 0);
+          } catch {
+            // An external source may restrict pixel access.
+          }
         }
         const tex = new THREEModule.CanvasTexture(c);
         tex.colorSpace = THREEModule.SRGBColorSpace;
@@ -1196,7 +1113,7 @@ function loadBoutiqueTexture(
         return;
       }
 
-      // "garment" or "pants": perimeter flood-fill off-white/neutral studio backdrop -> transparent, optional recolor, add hanger
+      // "garment" or "pants": remove the light studio backdrop, optional recolor, add hanger
       const maxDim = 680;
       const scale = Math.min(1, maxDim / Math.max(iw, ih));
       const sw = Math.max(64, Math.round(iw * scale));
@@ -1221,81 +1138,8 @@ function loadBoutiqueTexture(
       try {
         const idata = tctx.getImageData(0, 0, sw, sh);
         const d = idata.data;
-
-        const visited = new Uint8Array(sw * sh);
-        const queue = new Int32Array(sw * sh);
-        let head = 0;
-        let tail = 0;
-        let borderClearCount = 0;
-
-        const tryEnqueue = (idx: number, pr: number, pg: number, pb: number, isBorder: boolean) => {
-          if (visited[idx]) return;
-          const p = idx * 4;
-          const a = d[p + 3];
-          if (a < 16) {
-            visited[idx] = 1;
-            queue[tail++] = idx;
-            if (isBorder) borderClearCount++;
-            return;
-          }
-          const r = d[p];
-          const g = d[p + 1];
-          const b = d[p + 2];
-          const minC = Math.min(r, g, b);
-          const maxC = Math.max(r, g, b);
-          const chroma = maxC - minC;
-          const stepDelta = Math.max(Math.abs(r - pr), Math.abs(g - pg), Math.abs(b - pb));
-          if (minC >= 200 && chroma <= 14 && (isBorder || stepDelta <= 15)) {
-            visited[idx] = 1;
-            queue[tail++] = idx;
-            if (isBorder) borderClearCount++;
-          }
-        };
-
-        for (let x = 0; x < sw; x++) {
-          const top = x * 4;
-          tryEnqueue(x, d[top], d[top + 1], d[top + 2], true);
-          const botIdx = (sh - 1) * sw + x;
-          const bot = botIdx * 4;
-          tryEnqueue(botIdx, d[bot], d[bot + 1], d[bot + 2], true);
-        }
-        for (let y = 0; y < sh; y++) {
-          const leftIdx = y * sw;
-          const left = leftIdx * 4;
-          tryEnqueue(leftIdx, d[left], d[left + 1], d[left + 2], true);
-          const rightIdx = y * sw + (sw - 1);
-          const right = rightIdx * 4;
-          tryEnqueue(rightIdx, d[right], d[right + 1], d[right + 2], true);
-        }
-
-        while (head < tail) {
-          const idx = queue[head++];
-          const p = idx * 4;
-          const pr = d[p];
-          const pg = d[p + 1];
-          const pb = d[p + 2];
-          d[p + 3] = 0;
-          const x = idx % sw;
-          const y = (idx - x) / sw;
-          if (x > 0) tryEnqueue(idx - 1, pr, pg, pb, false);
-          if (x + 1 < sw) tryEnqueue(idx + 1, pr, pg, pb, false);
-          if (y > 0) tryEnqueue(idx - sw, pr, pg, pb, false);
-          if (y + 1 < sh) tryEnqueue(idx + sw, pr, pg, pb, false);
-        }
-
-        hadTransparentBackdrop = borderClearCount > (sw + sh) * 0.25;
-
-        for (let y = 1; y < sh - 1; y++) {
-          for (let x = 1; x < sw - 1; x++) {
-            const idx = y * sw + x;
-            if (visited[idx]) continue;
-            if (visited[idx - 1] || visited[idx + 1] || visited[idx - sw] || visited[idx + sw]) {
-              const p = idx * 4;
-              const luma = (d[p] + d[p + 1] + d[p + 2]) / 3;
-              if (luma >= 205) d[p + 3] = Math.round(d[p + 3] * 0.42);
-            }
-          }
-        }
+        hadTransparentBackdrop = clearProductBackdrop(idata) ||
+          [0, sw - 1, (sh - 1) * sw, sw * sh - 1].some((index) => d[index * 4 + 3] < 16);
 
         if (recolor) {
           const [tr, tg, tb] = hexToRgb(recolor.targetHex);
@@ -1315,15 +1159,15 @@ function loadBoutiqueTexture(
           }
         }
 
-        tctx.putImageData(idata, 0, 0);
-
         minX = sw;
         minY = sh;
         maxX = 0;
         maxY = 0;
+        let visiblePixels = 0;
         for (let y = 0; y < sh; y++) {
           for (let x = 0; x < sw; x++) {
             if (d[(y * sw + x) * 4 + 3] > 20) {
+              visiblePixels++;
               if (x < minX) minX = x;
               if (x > maxX) maxX = x;
               if (y < minY) minY = y;
@@ -1331,11 +1175,14 @@ function loadBoutiqueTexture(
             }
           }
         }
-        if (maxX <= minX || maxY <= minY) {
+        if (maxX <= minX || maxY <= minY || visiblePixels < (maxX - minX + 1) * (maxY - minY + 1) * 0.2) {
           minX = 0;
           minY = 0;
           maxX = sw - 1;
           maxY = sh - 1;
+          hadTransparentBackdrop = false;
+        } else {
+          tctx.putImageData(idata, 0, 0);
         }
       } catch {
         // Fallback cleanly if external CDN disallows pixel readback
@@ -1426,7 +1273,7 @@ function loadBoutiqueTexture(
       if (useCors) tryLoad(false);
       else onError();
     };
-    img.src = url;
+    img.src = productDisplayImage(url);
   };
   tryLoad(true);
 }
@@ -1434,48 +1281,32 @@ function loadBoutiqueTexture(
 /* ─── DB Catalog Merging ───────────────────────────────────────────────────── */
 function buildRoomsCatalog(remote: ApiProduct[]): Record<RoomGender, StoreItem[]> {
   const result: Record<RoomGender, StoreItem[]> = { homme: [], femme: [] };
+  const productsByName = new Map(remote.map((product) => [product.name.toLowerCase(), product]));
   for (const targetRoom of ["homme", "femme"] as RoomGender[]) {
     const consumedIds = new Set<number>();
     const merged: StoreItem[] = [];
 
     for (const item of ROOM_ITEMS[targetRoom]) {
-      const match =
-        item.matchNames.length > 0
-          ? remote.find((r) => item.matchNames.some((n) => n.toLowerCase() === r.name.toLowerCase()))
-          : undefined;
-      if (!match) {
-        merged.push(item);
-        continue;
-      }
+      const names = item.matchNames.length > 0 ? item.matchNames : [item.title];
+      const match = names.map((name) => productsByName.get(name.toLowerCase())).find(Boolean);
+      if (!match || consumedIds.has(match.id)) continue;
 
       const rGender = match.store_gender?.toLowerCase();
       const rSection = match.store_section?.toLowerCase();
-      if (rGender && rSection) {
-        const belongsInRoom = rGender === "mixte" || rGender === targetRoom;
-        if (!belongsInRoom || rSection !== item.cat) {
-          continue;
-        }
-        consumedIds.add(match.id);
-        merged.push({
-          ...item,
-          dbId: match.id,
-          title: match.name,
-          price: Number(match.price) || item.price,
-          stock: match.stock ?? item.stock,
-          image: match.image || item.image,
-          gallery: [match.image || item.image],
-          recolor: match.image && match.image !== item.image ? undefined : item.recolor,
-          kind: match.description?.trim() ? match.description.trim().slice(0, 64) : item.kind,
-        });
-      } else {
-        consumedIds.add(match.id);
-        merged.push({
-          ...item,
-          dbId: match.id,
-          price: Number(match.price) || item.price,
-          stock: match.stock ?? item.stock,
-        });
-      }
+      if ((rGender !== "mixte" && rGender !== targetRoom) || rSection !== item.cat) continue;
+
+      consumedIds.add(match.id);
+      merged.push({
+        ...item,
+        dbId: match.id,
+        title: match.name,
+        price: match.price,
+        stock: match.stock,
+        image: match.image || item.image,
+        gallery: [match.image || item.image],
+        recolor: match.image && match.image !== item.image ? undefined : item.recolor,
+        kind: match.description?.trim().slice(0, 64) || item.kind,
+      });
     }
 
     for (const p of remote) {
@@ -1530,14 +1361,13 @@ export default function VirtualStore3D() {
   const panelRef = useRef<HTMLElement>(null);
 
   const [room, setRoom] = useState<RoomGender>("homme");
-  const [itemsByRoom, setItemsByRoom] = useState<Record<RoomGender, StoreItem[]>>(ROOM_ITEMS);
-  const itemsRef = useRef<Record<RoomGender, StoreItem[]>>(ROOM_ITEMS);
+  const [itemsByRoom, setItemsByRoom] = useState<Record<RoomGender, StoreItem[]>>({ homme: [], femme: [] });
+  const itemsRef = useRef(itemsByRoom);
   const [catalogReady, setCatalogReady] = useState(false);
   const [catalogVersion, setCatalogVersion] = useState(0);
   const catalogSigRef = useRef<string>("");
   const initialSectionRef = useRef<"store" | WallSection>("store");
 
-  const [mode, setMode] = useState<"store" | WallSection>("store");
   const [openIndex, setOpenIndex] = useState<number>(-1);
   const [selectedSize, setSelectedSize] = useState<string>("");
   const [selectedColorIdx, setSelectedColorIdx] = useState<number>(0);
@@ -1548,7 +1378,6 @@ export default function VirtualStore3D() {
   const [toast, setToast] = useState<{ text: string; needsAuth?: boolean } | null>(null);
 
   const engineRef = useRef<{
-    goMode: (m: "store" | WallSection) => void;
     openPiece: (i: number) => void;
     closePanel: () => void;
     stepPiece: (d: number) => void;
@@ -1569,7 +1398,6 @@ export default function VirtualStore3D() {
     el?.classList.remove("is-open", "is-ready");
     setOpenIndex(-1);
     setZoomIdx(-1);
-    setMode("store");
     setTimeout(() => {
       setRoom(target);
       el?.classList.remove("is-switching");
@@ -1607,7 +1435,7 @@ export default function VirtualStore3D() {
           const sig = remote
             .map(
               (p) =>
-                `${p.id}:${p.name}:${p.price}:${p.image}:${p.stock}:${p.store_gender ?? ""}:${p.store_section ?? ""}`,
+                `${p.id}:${p.name}:${p.description}:${p.price}:${p.image}:${p.stock}:${p.store_gender ?? ""}:${p.store_section ?? ""}`,
             )
             .join("|");
           if (sig === catalogSigRef.current && !isInitial) return;
@@ -2811,8 +2639,6 @@ export default function VirtualStore3D() {
         st.idle = 0;
         st.panTo = 0;
         if (nextMode !== "store" && nextMode !== "accessoires") st.railTo = st.railX = 0;
-        el.classList.toggle("is-store", nextMode === "store");
-        setMode(nextMode);
         kick();
       };
 
@@ -2836,12 +2662,17 @@ export default function VirtualStore3D() {
 
       const closePanel = (quiet = false) => {
         if (st.open < 0) return;
-        if (pieces[st.open]?.hang) st.railTo = pieces[st.open].railCoord;
-        pieces[st.open].mat.color.set("#fff7ed");
+        const piece = pieces[st.open];
+        if (piece.hang) st.railTo = piece.railCoord;
+        piece.mat.color.set("#fff7ed");
         st.open = -1;
         el.classList.remove("is-open");
         setOpenIndex(-1);
-        if (!quiet) kick();
+        if (!quiet) {
+          const position = piece.holder.position;
+          st.yaw = st.yawTo = Math.atan2(position.x - centre.x, centre.z - position.z);
+          goMode("store");
+        }
       };
 
       const stepPiece = (d: number) => {
@@ -2852,7 +2683,6 @@ export default function VirtualStore3D() {
       };
 
       engineRef.current = {
-        goMode,
         openPiece,
         closePanel: () => closePanel(false),
         stepPiece,
@@ -3193,7 +3023,9 @@ export default function VirtualStore3D() {
         if (!raf) raf = requestAnimationFrame(frame);
       };
       if (initialSectionRef.current !== "store") {
-        goMode(initialSectionRef.current);
+        const section = initialSectionRef.current;
+        const position = section === "accessoires" ? accStop.look : railWalls[section].wallPos;
+        st.yaw = st.yawTo = Math.atan2(position.x - centre.x, centre.z - position.z);
         initialSectionRef.current = "store";
       }
       if (pending === 0) {
@@ -3294,7 +3126,7 @@ export default function VirtualStore3D() {
   };
 
   return (
-    <div ref={rootRef} className={`vs3 ${mode === "store" ? "is-store" : ""} ${openIndex >= 0 ? "is-open" : ""}`}>
+    <div ref={rootRef} className={`vs3 ${openIndex >= 0 ? "is-open" : ""}`}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <canvas className="vs3-canvas" role="img" aria-label={`Boutique 3D ${room === "homme" ? "Homme" : "Femme"} LUXE.AI`} />
       <div className="vs3-vig" aria-hidden="true" />
@@ -3328,27 +3160,6 @@ export default function VirtualStore3D() {
       </button>
 
       <p className="vs3-cap" aria-hidden="true" />
-      <p className="vs3-hint" aria-hidden="true">
-        Faites glisser pour explorer les 4 murs · ou cliquez sur une section ci-dessous
-      </p>
-
-      {/* Bottom Menu Bar */}
-      <nav className="vs3-menu" aria-label="Rayons de la boutique">
-        <button type="button" className={mode === "store" ? "is-on" : ""} onClick={() => engineRef.current?.goMode("store")}>
-          Store
-        </button>
-        {(["hoodies", "vestes", "pantalons", "accessoires"] as WallSection[]).map((cat) => (
-          <button
-            key={cat}
-            type="button"
-            className={mode === cat ? "is-on" : ""}
-            onClick={() => engineRef.current?.goMode(cat)}
-          >
-            {SECTION_LABELS[cat]}
-          </button>
-        ))}
-      </nav>
-
       {/* Toast */}
       {toast && (
         <div className="vs3-toast" role="status">
@@ -3404,9 +3215,6 @@ export default function VirtualStore3D() {
                 <Link className="vs3-more" href={`/products/${activeItem.dbId}`}>
                   Voir les détails →
                 </Link>
-                <Link className="vs3-more" href="/virtual-try-on">
-                  ✨ Essayer sur mannequin
-                </Link>
               </div>
             </div>
 
@@ -3420,8 +3228,7 @@ export default function VirtualStore3D() {
                     onClick={() => setZoomIdx(k)}
                     aria-label={`Agrandir ${activeItem.title}`}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={src} alt={activeItem.title} />
+                    <ProductCutoutImage src={src} alt={activeItem.title} width={120} height={120} />
                   </button>
                 ))}
               </div>
@@ -3517,8 +3324,7 @@ export default function VirtualStore3D() {
             if (e.target === e.currentTarget) setZoomIdx(-1);
           }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={activeItem.gallery[zoomIdx]} alt={activeItem.title} />
+          <ProductCutoutImage src={activeItem.gallery[zoomIdx]} alt={activeItem.title} width={800} height={800} />
           <button type="button" className="vs3-zb vs3-zx" aria-label="Fermer" onClick={() => setZoomIdx(-1)}>
             <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" strokeWidth="2.2" />
@@ -3559,8 +3365,7 @@ export default function VirtualStore3D() {
         {currentItems.map((item) => (
           <Link key={item.id} className="vs3-card" href={`/products/${item.dbId}`}>
             <span className="vs3-cpic">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={item.image} alt={item.title} width={300} height={375} loading="lazy" />
+              <ProductCutoutImage src={item.image} alt={item.title} width={300} height={375} loading="lazy" />
             </span>
             <span className="vs3-cname">{item.title}</span>
             <span className="vs3-cprice">{money(item.price)}</span>

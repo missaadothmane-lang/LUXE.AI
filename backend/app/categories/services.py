@@ -93,13 +93,29 @@ def update_category(db: Session, category_id: int, payload: CategoryUpdate) -> C
     return get_category(db, category_id)
 
 
-def delete_category(db: Session, category_id: int) -> None:
-    category = db.query(Category).filter(Category.id == category_id).first()
+def delete_category(db: Session, category_id: int, move_to_id: int | None = None) -> None:
+    if move_to_id == category_id:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Choisissez une autre catégorie.")
+    category_ids = [category_id] if move_to_id is None else [category_id, move_to_id]
+    categories = {
+        category.id: category
+        for category in db.query(Category).filter(Category.id.in_(category_ids)).order_by(Category.id).with_for_update()
+    }
+    category = categories.get(category_id)
     if not category:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Category not found")
-    has_products = db.query(Product.id).filter(Product.category == category.name).first()
-    if has_products:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Category has products and cannot be deleted")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Cette catégorie n’existe plus.")
+
+    products = db.query(Product).filter(Product.category == category.name)
+    if move_to_id is not None:
+        destination = categories.get(move_to_id)
+        if not destination:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="La catégorie de destination n’existe plus.")
+        products.update({Product.category: destination.name}, synchronize_session=False)
+    elif products.first():
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Cette catégorie contient des produits. Choisissez une catégorie de destination.",
+        )
     db.delete(category)
     db.commit()
 

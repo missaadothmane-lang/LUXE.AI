@@ -26,55 +26,32 @@ def create_order(db: Session, payload: OrderCreate, *, user: User) -> Order:
     order_items: list[OrderItem] = []
     total_price = 0.0
 
-    if payload.items:
-        product_ids = {item.product_id for item in payload.items}
-        products = db.query(Product).filter(Product.id.in_(product_ids)).all()
-        products_by_id = {product.id: product for product in products}
-        missing_ids = product_ids - products_by_id.keys()
-        if missing_ids:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found")
-
-        for item in payload.items:
-            product = products_by_id[item.product_id]
-            # Decrement stock
-            product.stock = max(0, product.stock - item.quantity)
-            if product.stock < 5:
-                try:
-                    create_notification(
-                        db,
-                        title="Stock faible",
-                        message=f"Le stock de '{product.name}' est descendu à {product.stock} unités.",
-                        notification_type="STOCK"
-                    )
-                except Exception:
-                    pass
-            line_total = item.quantity * product.price
-            total_price += line_total
-            order_items.append(OrderItem(product_id=product.id, quantity=item.quantity, price=product.price))
-    else:
-        from app.models.order import CartItem as ModelCartItem
-        items = db.query(ModelCartItem).filter(ModelCartItem.user_id == user.id).all()
-        if not items:
-            raise HTTPException(status_code=400, detail="Cart is empty")
-
+    from app.models.order import CartItem
+    from collections import Counter
+    items = payload.items or db.query(CartItem).filter(
+        CartItem.user_id == user.id).order_by(CartItem.id).with_for_update().all()
+    if not items:
+        raise HTTPException(400, "Cart is empty")
+    quantities = Counter()
+    for item in items:
+        quantities[item.product_id] += item.quantity
+    products = db.query(Product).filter(Product.id.in_(list(quantities))).order_by(
+        Product.id).populate_existing().with_for_update().all()
+    if len(products) != len(quantities):
+        raise HTTPException(404, "Product not found")
+    if any(p.stock < quantities[p.id] for p in products):
+        raise HTTPException(409, "Stock insuffisant")
+    for product in products:
+        quantity = quantities[product.id]
+        product.stock -= quantity
+        if product.stock < 5:
+            create_notification(db, title="Stock faible",
+                message=f"Le stock de '{product.name}' est descendu à {product.stock} unités.",
+                notification_type="STOCK", commit=False)
+        total_price += quantity * product.price
+        order_items.append(OrderItem(product_id=product.id, quantity=quantity, price=product.price))
+    if not payload.items:
         for item in items:
-            if not item.product:
-                continue
-            # Decrement stock
-            item.product.stock = max(0, item.product.stock - item.quantity)
-            if item.product.stock < 5:
-                try:
-                    create_notification(
-                        db,
-                        title="Stock faible",
-                        message=f"Le stock de '{item.product.name}' est descendu à {item.product.stock} unités.",
-                        notification_type="STOCK"
-                    )
-                except Exception:
-                    pass
-            line_total = item.quantity * item.product.price
-            total_price += line_total
-            order_items.append(OrderItem(product_id=item.product_id, quantity=item.quantity, price=item.product.price))
             db.delete(item)
 
     shipping_fee = get_shipping_fee(db)
@@ -108,18 +85,11 @@ def create_order(db: Session, payload: OrderCreate, *, user: User) -> Order:
     if payload.city:
         user.city = payload.city
 
+    db.flush()
+    create_notification(db, title="Nouvelle commande",
+        message=f"Commande #{order.id} d'un montant de ${final_total:.2f} par {customer_name}.",
+        notification_type="ORDER", commit=False)
     db.commit()
-    
-    try:
-        create_notification(
-            db,
-            title="Nouvelle commande",
-            message=f"Commande #{order.id} d'un montant de ${order.total_price:.2f} par {order.customer_name}.",
-            notification_type="ORDER"
-        )
-    except Exception:
-        pass
-        
     return get_order(db, order.id)
 
 

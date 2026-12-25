@@ -3,11 +3,15 @@ from app.db.schemas import ProductOut
 
 
 class StyleQuizAnswers(BaseModel):
-    aesthetic: str = Field(..., description="minimalist | bold | classic | creative")
-    interest: str = Field(..., description="Product category or interest selected from the dynamic quiz")
-    budget: str = Field(..., description="Budget key selected from the dynamic quiz")
-    occasion: str = Field(..., description="everyday | work | evening | travel")
-    priority: str = Field(..., description="quality | design | innovation | comfort")
+    aesthetic: str = Field(..., description="Primary style: minimalist | bold | classic | creative | sporty | streetwear")
+    interest: str = Field(default="all", description="Product category or 'all' selected from the quiz")
+    budget: str = Field(..., description="Budget key selected from the quiz")
+    occasion: str = Field(..., description="everyday | work | sport | evening | travel")
+    priority: str | None = Field(default=None, description="Optional priority: quality | design | innovation | comfort")
+    secondary_style: str | None = Field(default=None, description="Optional secondary style to blend")
+    gender: str | None = Field(default=None, description="Optional gender preference: all | homme | femme")
+    outfit_categories: str | None = Field(default=None, description="Comma-separated outfit sections: hoodies,vestes,pantalons,accessoires")
+    primary_piece: str | None = Field(default=None, description="First section in the requested outfit")
 
 
 class StyleProfile(BaseModel):
@@ -17,6 +21,9 @@ class StyleProfile(BaseModel):
     categories: list[str]
     min_price: float
     max_price: float
+    styles: list[str] = []
+    gender: str | None = None
+    answers: dict[str, str] = {}
     ai_powered: bool = False
 
 
@@ -57,6 +64,7 @@ class AiSearchRequest(BaseModel):
 class AiRecommendationRequest(BaseModel):
     profile: StyleProfile | None = None
     limit: int = Field(default=8, ge=1, le=24)
+    strict: bool = False
 
 
 class ChatbotRequest(BaseModel):

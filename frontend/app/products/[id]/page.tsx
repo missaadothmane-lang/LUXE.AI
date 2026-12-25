@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import ProductCutoutImage from "@/components/ProductCutoutImage";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -188,7 +188,7 @@ export default function ProductDetailPage() {
           {/* Image Showcase */}
           <div className="flex items-center justify-center rounded-2xl border border-slate-100 bg-slate-50/50 p-12 dark:border-slate-900 dark:bg-slate-900/20 shadow-[0_8px_30px_rgb(0,0,0,0.02)]">
             <div className="relative h-[400px] w-full max-w-[400px]">
-              <Image
+              <ProductCutoutImage
                 src={product.image}
                 alt={product.name}
                 fill

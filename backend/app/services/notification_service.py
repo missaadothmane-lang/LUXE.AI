@@ -8,6 +8,7 @@ def create_notification(
     title: str,
     message: str,
     notification_type: NotificationType | str,
+    *, commit: bool = True,
 ) -> Notification:
     """
     Creates a new notification and saves it to the database.
@@ -36,6 +37,7 @@ def create_notification(
         read=False,
     )
     db.add(notification)
-    db.commit()
-    db.refresh(notification)
+    if commit:
+        db.commit()
+        db.refresh(notification)
     return notification

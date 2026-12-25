@@ -39,6 +39,14 @@ backend/.env
 *.sln
 *.sw?
 
+.pfa-backup/
+backend/.env.pfa
+backend/.pfa-deps/
+backend/.models/
+Export-SQL-*/
+
+venv/
+.venv/
 frontend/public/uploads/
 frontend/public/images/uploads/
 *.tsbuildinfo

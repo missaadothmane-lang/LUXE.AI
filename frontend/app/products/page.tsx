@@ -1,15 +1,16 @@
 "use client";
 
-import Image from "next/image";
+import ProductCutoutImage from "@/components/ProductCutoutImage";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { Search, Heart, Star } from "lucide-react";
+import { Camera, Search, Heart, Star } from "lucide-react";
 
 import Toast from "@/components/Toast";
 import Pagination from "@/components/Pagination";
 import { api, money, type Category, type Product, type StyleProfile } from "@/lib/api";
-import { getStyleProfile } from "@/lib/style";
+import { isVisibleProductCategory } from "@/lib/categories";
+import { clearStyleProfile, formatBudgetLabel, getStyleProfile } from "@/lib/style";
 import { addWishlistItem, readWishlist } from "@/lib/wishlist";
 
 export default function ProductsPage() {
@@ -31,6 +32,7 @@ function ProductsFallback() {
 }
 
 function ProductsContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const [products, setProducts] = useState<Product[]>([]);
   const [categoryList, setCategoryList] = useState<Category[]>([]);
@@ -38,9 +40,9 @@ function ProductsContent() {
   const [loading, setLoading] = useState(true);
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
-  const [activeCategory, setActiveCategory] = useState(
-    () => searchParams.get("category") ?? "All",
-  );
+  const requestedCategory = searchParams.get("category") ?? "All";
+  const catalogueCategory = isVisibleProductCategory(requestedCategory) ? requestedCategory : "All";
+  const [activeCategory, setActiveCategory] = useState(catalogueCategory);
   const [toast, setToast] = useState("");
   const [wishlist, setWishlist] = useState<Set<number>>(new Set());
   const [isSemanticResult, setIsSemanticResult] = useState(false);
@@ -82,15 +84,14 @@ function ProductsContent() {
   }, []);
 
   useEffect(() => {
-    const categoryParam = searchParams.get("category");
     const queryParam = searchParams.get("q");
     const checkoutStatus = searchParams.get("checkout");
-    window.setTimeout(() => setActiveCategory(categoryParam ?? "All"), 0);
+    window.setTimeout(() => setActiveCategory(catalogueCategory), 0);
     window.setTimeout(() => setQuery(queryParam ?? ""), 0);
     if (checkoutStatus === "success") {
       window.setTimeout(() => setToast("Order placed successfully! Continue shopping."), 0);
     }
-  }, [searchParams]);
+  }, [searchParams, catalogueCategory]);
 
   useEffect(() => {
     const personalized = searchParams.get("style") === "personalized";
@@ -101,7 +102,7 @@ function ProductsContent() {
         const timer = window.setTimeout(() => {
           setLoading(true);
           api
-            .post<Product[]>("/api/ai/recommendations", { profile, limit: 8 })
+            .post<Product[]>("/api/ai/recommendations", { profile, limit: 24, strict: true })
             .then((res) => {
               setProducts(res);
               setIsSemanticResult(true);
@@ -135,11 +136,12 @@ function ProductsContent() {
     const fromProducts = products
       .map((p) => p.category)
       .filter((name) => !names.includes(name));
-    return ["All", ...names, ...Array.from(new Set(fromProducts))];
+    return ["All", ...names, ...Array.from(new Set(fromProducts))].filter(isVisibleProductCategory);
   }, [categoryList, products]);
 
   const visibleProducts = useMemo(() => {
     return products.filter((p) => {
+      if (!isVisibleProductCategory(p.category)) return false;
       const matchesCategory = activeCategory === "All" || p.category === activeCategory;
       if (isSemanticResult) {
         return matchesCategory;
@@ -183,38 +185,95 @@ function ProductsContent() {
     <div className="mx-auto max-w-7xl px-6 py-8">
       {/* Style profile banner */}
       {styleProfile && (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-950">
-          <div>
+        <div className="mb-6 flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-950">
+          <div className="max-w-2xl">
             <p className="mb-1 text-[10px] font-medium uppercase tracking-widest text-slate-400">
-              AI Style Profile
+              AI Style Profile {searchParams.get("style") === "personalized" ? "· Filtered Picks" : ""}
             </p>
             <h2 className="text-[15px] font-medium text-slate-950 dark:text-white">
               {styleProfile.style_name}
             </h2>
-            <p className="text-[13px] text-slate-500">{styleProfile.summary}</p>
+            <p className="mt-1 text-[13px] text-slate-500">{styleProfile.summary}</p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {(styleProfile.styles ?? []).map((s) => (
+                <span
+                  key={s}
+                  className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium capitalize text-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                >
+                  {s}
+                </span>
+              ))}
+              {styleProfile.categories.filter(isVisibleProductCategory).map((cat) => (
+                <span
+                  key={cat}
+                  className="rounded-full border border-slate-200 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:border-slate-700 dark:text-slate-300"
+                >
+                  {cat}
+                </span>
+              ))}
+              {styleProfile.gender && (
+                <span className="rounded-full border border-slate-200 px-2.5 py-0.5 text-[11px] font-medium capitalize text-slate-600 dark:border-slate-700 dark:text-slate-300">
+                  {styleProfile.gender}
+                </span>
+              )}
+              <span className="rounded-full border border-slate-200 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:border-slate-700 dark:text-slate-300">
+                {formatBudgetLabel(styleProfile)}
+              </span>
+            </div>
           </div>
-          <Link
-            href="/style-quiz"
-            style={{ textDecoration: "none" }}
-            className="rounded-lg border border-slate-200 px-3 py-2 text-[12px] font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-          >
-            Retake quiz
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            {searchParams.get("style") === "personalized" ? (
+              <button
+                type="button"
+                onClick={() => {
+                  clearStyleProfile();
+                  router.push("/products");
+                }}
+                className="rounded-lg border border-slate-200 px-3 py-2 text-[12px] font-medium text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              >
+                Show all products
+              </button>
+            ) : (
+              <Link
+                href="/products?style=personalized"
+                style={{ textDecoration: "none" }}
+                className="rounded-lg bg-slate-950 px-3 py-2 text-[12px] font-medium text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-950"
+              >
+                Apply my style
+              </Link>
+            )}
+            <Link
+              href="/style-quiz"
+              style={{ textDecoration: "none" }}
+              className="rounded-lg border border-slate-200 px-3 py-2 text-[12px] font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            >
+              Retake quiz
+            </Link>
+          </div>
         </div>
       )}
 
       {/* Search bar */}
-      <div className="mb-4 flex h-11 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-slate-950">
-        <Search className="h-4 w-4 shrink-0 text-slate-400" />
-        <input
-          className="flex-1 bg-transparent text-[13px] text-slate-950 outline-none placeholder:text-slate-400 dark:text-white"
-          placeholder="AI search by name, style, or mood..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        {searching && (
-          <span className="text-[12px] text-slate-400">Searching...</span>
-        )}
+      <div className="mb-4 flex flex-wrap gap-2">
+        <div className="flex h-11 min-w-60 flex-1 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-slate-950">
+          <Search className="h-4 w-4 shrink-0 text-slate-400" />
+          <input
+            className="min-w-0 flex-1 bg-transparent text-[13px] text-slate-950 outline-none placeholder:text-slate-400 dark:text-white"
+            placeholder="AI search by name, style, or mood..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          {searching && (
+            <span className="text-[12px] text-slate-400">Searching...</span>
+          )}
+        </div>
+        <Link
+          href="/recherche-photo"
+          className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-200 px-4 text-[13px] font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:text-slate-200 dark:hover:bg-slate-800"
+        >
+          <Camera aria-hidden="true" className="h-4 w-4" />
+          Trouver un look par photo
+        </Link>
       </div>
 
       {/* Category chips */}
@@ -305,7 +364,7 @@ function ProductCard({ product, inWishlist, onAddToWishlist }: ProductCardProps)
 
       {/* Image Container */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-50/40 dark:bg-slate-900/30">
-        <Image
+        <ProductCutoutImage
           alt={product.name}
           className="object-contain p-6 transition-transform duration-700 ease-out group-hover:scale-106"
           fill
@@ -321,8 +380,8 @@ function ProductCard({ product, inWishlist, onAddToWishlist }: ProductCardProps)
         <div className="flex items-center justify-between mb-1">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
             {product.category}
-            {product.store_gender && product.store_section
-              ? ` · ${product.store_gender} · ${product.store_section}`
+            {product.store_gender
+              ? ` · ${product.store_gender}`
               : ""}
           </span>
           <span className="flex items-center gap-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -331,7 +390,7 @@ function ProductCard({ product, inWishlist, onAddToWishlist }: ProductCardProps)
           </span>
         </div>
 
-        <h3 className="mb-2 text-[14px] font-medium text-slate-900 group-hover:text-slate-600 dark:text-slate-100 dark:group-hover:text-white transition-colors duration-300 line-clamp-1">
+        <h3 className="mb-2 break-words text-[14px] font-medium leading-snug text-slate-900 transition-colors duration-300 group-hover:text-slate-600 dark:text-slate-100 dark:group-hover:text-white">
           {product.name}
         </h3>
 

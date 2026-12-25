@@ -153,10 +153,13 @@ export type GlobalSearchResult = {
 
 export type StyleQuizAnswers = {
   aesthetic: string;
-  interest: string;
+  interest?: string;
+  primary_piece?: string;
   budget: string;
   occasion: string;
-  priority: string;
+  priority?: string;
+  gender?: string;
+  outfit_categories?: string;
 };
 
 export type StyleProfile = {
@@ -166,6 +169,9 @@ export type StyleProfile = {
   categories: string[];
   min_price: number;
   max_price: number;
+  styles?: string[];
+  gender?: string | null;
+  answers?: Record<string, string>;
   ai_powered: boolean;
 };
 

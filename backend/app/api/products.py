@@ -13,6 +13,15 @@ from app.db.base import get_db
 from app.api.auth import get_admin_user
 from app.db.schemas import ProductCreate, ProductOut, ProductUpdate
 from app.models.product import Product
+from app.models.category import Category
+
+
+def ensure_category(db, name):
+    if not name or not name.strip():
+        raise HTTPException(422, "Catégorie obligatoire")
+    if not db.query(Category).filter(Category.name == name).first():
+        db.add(Category(name=name))
+
 from app.models.user import User
 
 router = APIRouter(prefix="/products", tags=["products"])
@@ -113,6 +122,7 @@ def create_product(
     _: User = Depends(get_admin_user),
 ):
     product = Product(**payload.model_dump())
+    ensure_category(db, product.category)
     db.add(product)
     db.commit()
     db.refresh(product)
@@ -131,6 +141,8 @@ def update_product(
         raise HTTPException(status_code=404, detail="Product not found")
     for key, value in payload.model_dump(exclude_unset=True).items():
         setattr(product, key, value)
+    with db.no_autoflush:
+        ensure_category(db, product.category)
     db.commit()
     db.refresh(product)
     return product

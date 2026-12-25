@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 import { api, money, type Product, type StyleProfile } from "@/lib/api";
-import { getStyleProfile } from "@/lib/style";
+import { computeMatchScore, getStyleProfile } from "@/lib/style";
 import { addWishlistItem, removeWishlistItem, readWishlist } from "@/lib/wishlist";
 
 export default function AiRecommendations() {
@@ -42,11 +42,16 @@ export default function AiRecommendations() {
   }, []);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
+    const syncProfile = () => {
       setProfile(getStyleProfile());
       setProfileLoaded(true);
-    }, 0);
-    return () => window.clearTimeout(timer);
+    };
+    const timer = window.setTimeout(syncProfile, 0);
+    window.addEventListener("style-profile-changed", syncProfile);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("style-profile-changed", syncProfile);
+    };
   }, []);
 
   useEffect(() => {
@@ -58,6 +63,7 @@ export default function AiRecommendations() {
       ? api.post<Product[]>("/api/ai/recommendations", {
           profile,
           limit: 4,
+          strict: true,
         })
       : api.get<Product[]>("/api/ai/recommendations?limit=4");
 
@@ -107,12 +113,7 @@ export default function AiRecommendations() {
     }
   };
 
-  const getMatchScore = (product: Product) => {
-    // Generate a semi-random match score between 89 and 99 based on product ID and rating
-    const seed = (product.id * 17) % 11;
-    const baseScore = 89 + seed;
-    return `${Math.min(99, Math.max(89, baseScore))}%`;
-  };
+  const getMatchScore = (product: Product) => `${computeMatchScore(product, profile)}%`;
 
   return (
     <section className="mx-auto max-w-6xl px-6 py-12">

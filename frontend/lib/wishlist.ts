@@ -1,4 +1,14 @@
-import type { Product, User } from "@/lib/api";
+import { api, type Product, type User } from "@/lib/api";
+
+let pending = Promise.resolve();
+function syncWishlist(items: Product[]) {
+  const uid = getStoredUser()?.id;
+  if (!uid) return;
+  const ids = items.map((item) => item.id);
+  pending = pending.then(async () => {
+    if (getStoredUser()?.id === uid) await api.put("/api/wishlist", { ids });
+  }).catch(() => console.warn("Favoris conservés localement, synchronisation indisponible."));
+}
 import { getStoredUser } from "./auth";
 
 const LEGACY_WISHLIST_KEY = "wishlist";
@@ -37,6 +47,7 @@ export function readWishlist(): Product[] {
 export function writeWishlist(items: Product[]): void {
   const key = getWishlistStorageKey();
   localStorage.setItem(key, JSON.stringify(items));
+  syncWishlist(items);
   if (key === GUEST_WISHLIST_KEY) {
     localStorage.removeItem(LEGACY_WISHLIST_KEY);
   }
@@ -62,6 +73,7 @@ export function removeWishlistItem(productId: number): Product[] {
 export function clearWishlist(): void {
   const key = getWishlistStorageKey();
   localStorage.removeItem(key);
+  syncWishlist([]);
   if (key === GUEST_WISHLIST_KEY) {
     localStorage.removeItem(LEGACY_WISHLIST_KEY);
   }

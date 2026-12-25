@@ -16,6 +16,9 @@ import {
   type StoreSection,
   type User,
 } from "@/lib/api";
+import { MAX_PHOTO_BYTES, preparePhoto } from "@/lib/prepare-photo";
+
+const PRODUCT_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 const STORE_GENDER_OPTIONS: { value: StoreGender; label: string }[] = [
   { value: "homme", label: "Homme" },
@@ -46,7 +49,7 @@ const STORE_SECTION_LABELS: Record<StoreSection, string> = {
 const emptyProduct: ProductInput = {
   name: "",
   description: "",
-  category: "Fashion",
+  category: "",
   price: 0,
   image: "",
   rating: 4.5,
@@ -106,6 +109,7 @@ function AdminProductsPageContent() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
   const [successNotice, setSuccessNotice] = useState<{
     message: string;
     storeHref?: string;
@@ -147,8 +151,14 @@ function AdminProductsPageContent() {
 
   const uploadImage = async () => {
     if (!imageFile) return form.image;
+    if (imageFile.type === "image/gif" && imageFile.size > MAX_PHOTO_BYTES) {
+      throw new Error("Ce GIF dépasse 4 Mo. Choisissez un GIF plus léger pour conserver son animation.");
+    }
+    const prepared = PRODUCT_IMAGE_TYPES.includes(imageFile.type) && imageFile.size <= MAX_PHOTO_BYTES
+      ? imageFile
+      : await preparePhoto(imageFile, "image/webp");
     const payload = new FormData();
-    payload.append("file", imageFile);
+    payload.append("file", prepared);
     const uploaded = await apiFetch<ProductImageUploadResponse>(
       "/products/upload-image",
       { method: "POST", body: payload },
@@ -158,8 +168,13 @@ function AdminProductsPageContent() {
 
   const saveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     setError("");
     setSuccessNotice(null);
+    if (!categories.some((category) => category.name === form.category)) {
+      setError("Choisissez une catégorie du catalogue.");
+      return;
+    }
     if (form.store_gender && !form.store_section) {
       setError("Veuillez choisir le type Store 3D : Hoodie, Veste, Pantalon ou Accessoire.");
       return;
@@ -168,6 +183,7 @@ function AdminProductsPageContent() {
       setError("Veuillez choisir la collection Store 3D : Homme ou Femme.");
       return;
     }
+    setSaving(true);
     try {
       const image = await uploadImage();
       if (!image) { setError("Product image is required"); return; }
@@ -198,6 +214,8 @@ function AdminProductsPageContent() {
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Product save failed");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -319,9 +337,7 @@ function AdminProductsPageContent() {
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
                 required
               >
-                {categories.length === 0 && (
-                  <option value={form.category}>{form.category}</option>
-                )}
+                <option value="" disabled>Choisir une catégorie</option>
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.name}>{cat.name}</option>
                 ))}
@@ -330,13 +346,25 @@ function AdminProductsPageContent() {
 
             {/* Image upload */}
             <div className="sm:col-span-1">
-              <label className={labelClass}>Image</label>
+              <label htmlFor="product-image" className={labelClass}>Image du produit</label>
               <input
+                id="product-image"
                 className={inputClass}
                 type="file"
-                accept="image/png,image/jpeg,image/webp,image/gif"
-                onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
+                accept="image/*,.jpg,.jpeg,.png,.webp,.avif,.gif"
+                disabled={saving}
+                onChange={(event) => {
+                  const selected = event.target.files?.[0];
+                  if (selected) {
+                    setImageFile(selected);
+                    setError("");
+                  }
+                  event.target.value = "";
+                }}
               />
+              {imageFile && (
+                <p className="mt-1 truncate text-[11px] text-slate-500">{imageFile.name}</p>
+              )}
               {form.image && !imageFile && (
                 <p className="mt-1 truncate text-[11px] text-slate-400">{form.image}</p>
               )}
@@ -516,6 +544,7 @@ function AdminProductsPageContent() {
           <div className="flex gap-2 pt-1">
             <button
               type="submit"
+              disabled={saving}
               className="rounded-lg bg-slate-950 px-4 py-2.5 text-[13px] font-medium text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
             >
               {editingId ? "Update product" : "Create product"}

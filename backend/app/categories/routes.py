@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, File, UploadFile, status
+from fastapi import APIRouter, Depends, File, Query, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.api.auth import get_current_admin
@@ -51,7 +51,8 @@ def update_category(
 @router.delete("/api/admin/categories/{category_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_category(
     category_id: int,
+    move_to_id: int | None = Query(default=None, gt=0),
     db: Session = Depends(get_db),
     _: User = Depends(get_current_admin),
 ):
-    services.delete_category(db, category_id)
+    services.delete_category(db, category_id, move_to_id)

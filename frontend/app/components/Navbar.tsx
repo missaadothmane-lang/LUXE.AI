@@ -10,6 +10,7 @@ import { logout, getCookie, useAuthStore } from "@/lib/auth";
 import { apiFetch, type Category, type Product, type User as UserType, type CartItem } from "@/lib/api";
 import WishlistPopup from "@/components/WishlistPopup";
 import { getWishlistSnapshot } from "@/lib/wishlist";
+import { isVisibleProductCategory } from "@/lib/categories";
 
 function subscribeToWishlistChanges(callback: () => void) {
   window.addEventListener("storage", callback);
@@ -108,7 +109,8 @@ export default function Navbar() {
       })
         .then((res) => {
           const filtered = res.filter(
-            (p) => searchCategory === "All Products" || p.category === searchCategory
+            (p) => isVisibleProductCategory(p.category) &&
+              (searchCategory === "All Products" || p.category === searchCategory)
           );
           setSearchMatches(filtered.slice(0, 6));
         })
@@ -133,10 +135,10 @@ export default function Navbar() {
 
   useEffect(() => {
     apiFetch<Product[]>("/products")
-      .then(setProducts)
+      .then((items) => setProducts(items.filter((product) => isVisibleProductCategory(product.category))))
       .catch(() => setProducts([]));
     apiFetch<Category[]>("/api/categories")
-      .then(setCategories)
+      .then((items) => setCategories(items.filter((category) => isVisibleProductCategory(category.name))))
       .catch(() => setCategories([]));
   }, []);
 
@@ -181,7 +183,6 @@ export default function Navbar() {
     { href: "/", label: "Home" },
     { href: "/products", label: "Products" },
     { href: "/style-quiz", label: "Style Quiz" },
-    { href: "/virtual-try-on", label: "✨ Try-On" },
     { href: "/virtual-store", label: "🏪 Store 3D" },
     { href: "/contact", label: "Contact" },
     ...(isAdmin ? [{ href: "/admin", label: "Admin" }] : []),

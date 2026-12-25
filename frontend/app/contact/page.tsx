@@ -40,8 +40,8 @@ export default function ContactPage() {
 
   const contactInfo = [
     { icon: MapPin, title: "Address", lines: ["123 Business Street", "New York, NY 10001"] },
-    { icon: Phone, title: "Phone", lines: ["+1 (555) 123-4567", "Mon – Fri, 9am – 6pm"] },
-    { icon: Mail, title: "Email", lines: ["support@ecommerce.com", "hello@ecommerce.com"] },
+    { icon: Phone, title: "Phone", lines: ["0674508491", "Mon – Fri, 9am – 6pm"], href: "tel:+212674508491" },
+    { icon: Mail, title: "Email", lines: ["missaadothmane@gmail.com"], href: "mailto:missaadothmane@gmail.com" },
   ];
 
   const inputClass =
@@ -55,7 +55,7 @@ export default function ContactPage() {
       <section className="border-b border-slate-200 bg-slate-50 py-14 bg-dark dark:border-slate-800 dark:bg-slate-950">
         <div className="mx-auto max-w-4xl px-6">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-            {contactInfo.map(({ icon: Icon, title, lines }) => (
+            {contactInfo.map(({ icon: Icon, title, lines, href }) => (
               <div
                 key={title}
                 className="flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900"
@@ -66,9 +66,9 @@ export default function ContactPage() {
                 <p className="mb-2 text-[13px] font-medium text-slate-950 dark:text-white">
                   {title}
                 </p>
-                {lines.map((line) => (
+                {lines.map((line, index) => (
                   <p key={line} className="text-[13px] text-slate-500 dark:text-slate-400">
-                    {line}
+                    {href && index === 0 ? <a href={href} className="hover:underline">{line}</a> : line}
                   </p>
                 ))}
               </div>
