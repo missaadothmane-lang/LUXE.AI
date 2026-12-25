@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" width="420" height="420">
+  <defs>
+    <linearGradient id="bagBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2b2d33"/>
+      <stop offset="50%" stop-color="#1d1e22"/>
+      <stop offset="100%" stop-color="#111215"/>
+    </linearGradient>
+    <linearGradient id="bagFlap" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#353840"/>
+      <stop offset="100%" stop-color="#18191d"/>
+    </linearGradient>
+    <linearGradient id="goldClasp" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ebd092"/>
+      <stop offset="50%" stop-color="#c69d52"/>
+      <stop offset="100%" stop-color="#8b692f"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Handle -->
+  <path d="M 145 148 C 145 78 275 78 275 148" fill="none" stroke="#1d1e22" stroke-width="20" stroke-linecap="round"/>
+  <path d="M 145 148 C 145 82 275 82 275 148" fill="none" stroke="#3a3d45" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Gold hardware rings -->
+  <circle cx="145" cy="148" r="10" fill="url(#goldClasp)"/>
+  <circle cx="275" cy="148" r="10" fill="url(#goldClasp)"/>
+
+  <!-- Main Trapezoid Bag Silhouette -->
+  <path d="M 90 152 L 330 152 L 352 346 C 354 358 344 368 332 368 L 88 368 C 76 368 66 358 68 346 Z" fill="url(#bagBody)"/>
+  <!-- Side Gusset Shadows -->
+  <path d="M 90 152 L 108 152 L 96 368 L 88 368 C 76 368 66 358 68 346 Z" fill="rgba(0,0,0,0.35)"/>
+  <path d="M 330 152 L 312 152 L 324 368 L 332 368 C 344 368 354 358 352 346 Z" fill="rgba(0,0,0,0.35)"/>
+
+  <!-- Front Structured Flap -->
+  <path d="M 94 152 L 326 152 L 320 264 C 318 274 308 280 296 280 L 124 280 C 112 280 102 274 100 264 Z" fill="url(#bagFlap)" stroke="#3e414a" stroke-width="1.5"/>
+
+  <!-- Subtle stitched border -->
+  <path d="M 105 162 L 315 162 L 310 258 C 308 265 300 270 292 270 L 128 270 C 120 270 112 265 110 258 Z" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+  <!-- Gold Turnlock Clasp -->
+  <rect x="190" y="256" width="40" height="30" rx="5" fill="url(#goldClasp)" stroke="#6f5222" stroke-width="1"/>
+  <rect x="200" y="267" width="20" height="8" rx="3" fill="#2c2416"/>
+</svg>

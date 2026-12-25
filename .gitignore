@@ -1,0 +1,46 @@
+backend/.env
+.postgres-data/
+.pgpass-init.tmp
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Databases
+*.db
+backend/app/db/ecommerce.db
+
+# App cache/state
+backend/app/services/image_cache.json
+
+# Node dependencies
+node_modules/
+
+# Next.js build
+.next/
+out/
+build/
+frontend/.next/
+frontend/node_modules/
+
+# Environments
+.env
+.env*.local
+backend/.env
+
+# IDEs
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+frontend/public/uploads/
+frontend/public/images/uploads/
+*.tsbuildinfo
+*.log
+frontend/next-env.d.ts

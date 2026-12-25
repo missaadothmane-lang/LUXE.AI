@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 720" width="420" height="720">
+  <defs>
+    <linearGradient id="fHead" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ded2c5"/>
+      <stop offset="45%" stop-color="#f2e9de"/>
+      <stop offset="100%" stop-color="#c9baab"/>
+    </linearGradient>
+    <linearGradient id="fBlazer" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#b89872"/>
+      <stop offset="35%" stop-color="#d6b992"/>
+      <stop offset="65%" stop-color="#c7a982"/>
+      <stop offset="100%" stop-color="#9e7f5a"/>
+    </linearGradient>
+    <linearGradient id="fPants" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#191b1f"/>
+      <stop offset="45%" stop-color="#2a2d33"/>
+      <stop offset="100%" stop-color="#15161a"/>
+    </linearGradient>
+    <linearGradient id="fSilk" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f7f2ea"/>
+      <stop offset="100%" stop-color="#dfd5c6"/>
+    </linearGradient>
+    <linearGradient id="fBrass" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8b6c39"/>
+      <stop offset="50%" stop-color="#dab775"/>
+      <stop offset="100%" stop-color="#765a2c"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Floor Stand & Brass Pedestal -->
+  <ellipse cx="210" cy="696" rx="70" ry="12" fill="url(#fBrass)"/>
+  <ellipse cx="210" cy="692" rx="68" ry="9" fill="#2c2824"/>
+  <rect x="206" y="420" width="8" height="274" fill="url(#fBrass)"/>
+
+  <!-- Pointed Luxury Heels -->
+  <path d="M 156 664 L 180 650 L 186 678 L 136 678 C 132 678 134 670 156 664 Z" fill="#17171a"/>
+  <path d="M 264 664 L 240 650 L 234 678 L 284 678 C 288 678 286 670 264 664 Z" fill="#17171a"/>
+
+  <!-- High-waisted wide palazzo black trousers -->
+  <path d="M 174 345 L 210 345 L 194 666 L 146 666 C 154 540 162 435 174 345 Z" fill="url(#fPants)"/>
+  <path d="M 210 345 L 246 345 C 258 435 266 540 274 666 L 226 666 L 210 345 Z" fill="url(#fPants)"/>
+  <line x1="176" y1="365" x2="168" y2="660" stroke="rgba(255,255,255,0.09)" stroke-width="2"/>
+  <line x1="244" y1="365" x2="252" y2="660" stroke="rgba(255,255,255,0.09)" stroke-width="2"/>
+
+  <!-- Sculptural Mannequin Neck & Head -->
+  <path d="M 196 108 L 224 108 L 226 154 C 216 158 204 158 194 154 Z" fill="url(#fHead)"/>
+  <ellipse cx="210" cy="74" rx="25" ry="35" fill="url(#fHead)"/>
+  <path d="M 188 74 C 188 96 198 109 210 110 C 222 109 232 96 232 74" fill="none" stroke="rgba(90,78,65,0.22)" stroke-width="1.4"/>
+
+  <!-- Cream silk blouse beneath trench blazer -->
+  <polygon points="184,152 236,152 232,345 188,345" fill="url(#fSilk)"/>
+
+  <!-- Arms & Blazer Sleeves -->
+  <path d="M 146 164 C 132 172 126 195 120 250 L 110 356 L 136 360 L 152 240 Z" fill="url(#fBlazer)"/>
+  <path d="M 274 164 C 288 172 294 195 300 250 L 310 356 L 284 360 L 268 240 Z" fill="url(#fBlazer)"/>
+  <path d="M 113 358 C 110 374 112 392 118 394 C 125 396 130 382 132 360 Z" fill="url(#fHead)"/>
+  <path d="M 307 358 C 310 374 308 392 302 394 C 295 396 290 382 288 360 Z" fill="url(#fHead)"/>
+
+  <!-- Tailored Camel Belted Trench Blazer -->
+  <path d="M 188 148 L 146 164 L 154 275 L 140 498 L 194 504 L 194 270 Z" fill="url(#fBlazer)"/>
+  <path d="M 232 148 L 274 164 L 266 275 L 280 498 L 226 504 L 226 270 Z" fill="url(#fBlazer)"/>
+
+  <!-- Wide Shawl Lapels -->
+  <polygon points="188,148 164,196 178,208 168,218 194,274 196,170" fill="#e1c7a4" stroke="#9e7f5a" stroke-width="1"/>
+  <polygon points="232,148 256,196 242,208 252,218 226,274 224,170" fill="#e1c7a4" stroke="#9e7f5a" stroke-width="1"/>
+
+  <!-- Waist tie belt -->
+  <rect x="150" y="294" width="120" height="14" rx="4" fill="#9c7c57"/>
+  <rect x="196" y="290" width="28" height="22" rx="4" fill="url(#fBrass)"/>
+  <path d="M 206 308 L 196 385 L 210 388 L 214 308 Z" fill="#a88760"/>
+
+  <!-- Structured mini handbag held on left arm -->
+  <rect x="92" y="348" width="52" height="44" rx="6" fill="#1b1c20" stroke="#cfa968" stroke-width="1.5"/>
+  <path d="M 106 348 C 106 332 130 332 130 348" fill="none" stroke="#1b1c20" stroke-width="4"/>
+  <rect x="114" y="365" width="8" height="8" rx="1.5" fill="url(#fBrass)"/>
+</svg>

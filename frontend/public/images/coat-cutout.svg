@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 620" width="420" height="620">
+  <defs>
+    <linearGradient id="cBody" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22262b"/>
+      <stop offset="35%" stop-color="#353b42"/>
+      <stop offset="65%" stop-color="#2c3138"/>
+      <stop offset="100%" stop-color="#1a1d21"/>
+    </linearGradient>
+    <linearGradient id="cLapel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#444b54"/>
+      <stop offset="100%" stop-color="#262b31"/>
+    </linearGradient>
+    <linearGradient id="hWood" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7c5b37"/>
+      <stop offset="50%" stop-color="#b48a5a"/>
+      <stop offset="100%" stop-color="#6b4e2e"/>
+    </linearGradient>
+    <linearGradient id="hBrass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d8b572"/>
+      <stop offset="100%" stop-color="#8b6935"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Brass Hanger Hook (top center for rail hanging) -->
+  <path d="M 210 56 L 210 38 C 210 20 226 12 234 22 C 242 32 230 46 218 46" fill="none" stroke="url(#hBrass)" stroke-width="5.5" stroke-linecap="round"/>
+  <!-- Wooden Hanger Shoulders -->
+  <path d="M 210 54 C 176 56 128 76 102 96 L 108 110 C 140 94 176 80 210 78 C 244 80 280 94 312 110 L 318 96 C 292 76 244 56 210 54 Z" fill="url(#hWood)"/>
+
+  <!-- Inner collar lining -->
+  <path d="M 168 78 C 186 96 234 96 252 78 L 242 150 L 178 150 Z" fill="#141619"/>
+
+  <!-- Left Sleeve -->
+  <path d="M 116 92 C 92 100 76 126 68 184 L 46 410 L 92 418 L 116 205 Z" fill="url(#cBody)"/>
+  <!-- Right Sleeve -->
+  <path d="M 304 92 C 328 100 344 126 352 184 L 374 410 L 328 418 L 304 205 Z" fill="url(#cBody)"/>
+
+  <!-- Main Overcoat Front Panels -->
+  <path d="M 168 78 L 112 94 L 104 585 L 210 590 L 210 198 L 168 78 Z" fill="url(#cBody)"/>
+  <path d="M 252 78 L 308 94 L 316 585 L 210 590 L 210 198 L 252 78 Z" fill="url(#cBody)"/>
+
+  <!-- Center button overlap shadow -->
+  <line x1="210" y1="210" x2="210" y2="590" stroke="#131518" stroke-width="2.5"/>
+
+  <!-- Notched Lapels -->
+  <polygon points="168,78 142,148 164,162 150,178 210,268 192,150" fill="url(#cLapel)" stroke="#1a1d21" stroke-width="1"/>
+  <polygon points="252,78 278,148 256,162 270,178 210,268 228,150" fill="url(#cLapel)" stroke="#1a1d21" stroke-width="1"/>
+
+  <!-- Pocket welts & buttons -->
+  <rect x="122" y="346" width="52" height="9" rx="2" fill="#171a1e"/>
+  <rect x="246" y="346" width="52" height="9" rx="2" fill="#171a1e"/>
+  <circle cx="200" cy="296" r="6" fill="#141618" stroke="#515862" stroke-width="1.2"/>
+  <circle cx="200" cy="368" r="6" fill="#141618" stroke="#515862" stroke-width="1.2"/>
+  <circle cx="200" cy="440" r="6" fill="#141618" stroke="#515862" stroke-width="1.2"/>
+
+  <!-- Subtle stitched wool highlights -->
+  <path d="M 114 96 L 106 582" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+  <path d="M 306 96 L 314 582" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+</svg>

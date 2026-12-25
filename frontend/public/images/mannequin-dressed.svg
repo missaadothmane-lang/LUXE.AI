@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 720" width="400" height="720">
+  <defs>
+    <linearGradient id="mHead" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d7cbbd"/>
+      <stop offset="45%" stop-color="#ebe2d6"/>
+      <stop offset="100%" stop-color="#bfb1a1"/>
+    </linearGradient>
+    <linearGradient id="mCoat" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22252a"/>
+      <stop offset="35%" stop-color="#333840"/>
+      <stop offset="70%" stop-color="#292d34"/>
+      <stop offset="100%" stop-color="#191b1f"/>
+    </linearGradient>
+    <linearGradient id="mCoatShade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3a4049"/>
+      <stop offset="100%" stop-color="#181a1e"/>
+    </linearGradient>
+    <linearGradient id="mTurtle" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d9d1c5"/>
+      <stop offset="50%" stop-color="#efe9df"/>
+      <stop offset="100%" stop-color="#c8beb0"/>
+    </linearGradient>
+    <linearGradient id="mPants" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#16171a"/>
+      <stop offset="50%" stop-color="#23252a"/>
+      <stop offset="100%" stop-color="#121316"/>
+    </linearGradient>
+    <linearGradient id="mBrass" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8b6c39"/>
+      <stop offset="45%" stop-color="#d4b172"/>
+      <stop offset="100%" stop-color="#755a2d"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Floor base & pole stand -->
+  <ellipse cx="200" cy="696" rx="74" ry="12" fill="url(#mBrass)"/>
+  <ellipse cx="200" cy="692" rx="72" ry="9" fill="#2c2824"/>
+  <rect x="195" y="420" width="10" height="275" fill="url(#mBrass)"/>
+
+  <!-- Shoes / Boots (minimalist display forms) -->
+  <path d="M 142 666 C 142 652 152 648 164 648 C 172 648 178 654 178 666 L 178 674 L 134 676 C 128 676 128 668 142 666 Z" fill="#18181b"/>
+  <path d="M 222 666 C 222 652 228 648 236 648 C 248 648 258 652 258 666 C 272 668 272 676 266 676 L 222 674 Z" fill="#18181b"/>
+
+  <!-- Tailored trousers -->
+  <path d="M 144 378 L 194 378 L 182 655 L 146 655 Z" fill="url(#mPants)"/>
+  <path d="M 206 378 L 256 378 L 254 655 L 218 655 Z" fill="url(#mPants)"/>
+  <!-- Trouser creases -->
+  <line x1="164" y1="390" x2="162" y2="650" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+  <line x1="236" y1="390" x2="238" y2="650" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+
+  <!-- Sculptural Mannequin Neck & Head (museum matte linen-stone finish) -->
+  <path d="M 183 110 L 217 110 L 219 150 C 208 156 192 156 181 150 Z" fill="url(#mHead)"/>
+  <ellipse cx="200" cy="74" rx="28" ry="38" fill="url(#mHead)"/>
+  <!-- Subtle facial bridge & jawline -->
+  <path d="M 176 74 C 176 100 188 112 200 114 C 212 112 224 100 224 74" fill="none" stroke="rgba(90,78,65,0.22)" stroke-width="1.5"/>
+
+  <!-- Cream Knit Turtleneck underneath -->
+  <path d="M 181 132 C 181 124 219 124 219 132 L 222 154 C 208 160 192 160 178 154 Z" fill="url(#mTurtle)"/>
+  <polygon points="170,152 230,152 214,320 186,320" fill="url(#mTurtle)"/>
+
+  <!-- Arms & Coat Sleeves -->
+  <path d="M 128 160 C 110 166 102 188 96 244 L 84 368 L 114 374 L 132 238 Z" fill="url(#mCoat)"/>
+  <path d="M 272 160 C 290 166 298 188 304 244 L 316 368 L 286 374 L 268 238 Z" fill="url(#mCoat)"/>
+  <!-- Stylized mannequin hands -->
+  <path d="M 88 370 C 84 388 86 408 94 412 C 102 414 108 398 110 374 Z" fill="url(#mHead)"/>
+  <path d="M 312 370 C 316 388 314 408 306 412 C 298 414 292 398 290 374 Z" fill="url(#mHead)"/>
+
+  <!-- Merino Wool Tailored Overcoat (main silhouette) -->
+  <path d="M 176 146 L 128 160 L 122 365 L 114 525 L 188 532 L 194 265 L 176 146 Z" fill="url(#mCoat)"/>
+  <path d="M 224 146 L 272 160 L 278 365 L 286 525 L 212 532 L 206 265 L 224 146 Z" fill="url(#mCoat)"/>
+
+  <!-- Coat Lapels & V-Opening -->
+  <polygon points="176,146 154,186 168,200 156,210 188,282 194,265" fill="#3b414a" stroke="#181a1e" stroke-width="1"/>
+  <polygon points="224,146 246,186 232,200 244,210 212,282 206,265" fill="#3b414a" stroke="#181a1e" stroke-width="1"/>
+
+  <!-- Coat Pocket Flaps & Buttons -->
+  <rect x="134" y="346" width="38" height="7" rx="2" fill="#181a1e"/>
+  <rect x="228" y="346" width="38" height="7" rx="2" fill="#181a1e"/>
+  <circle cx="195" cy="300" r="4.5" fill="#121316" stroke="#4a505b" stroke-width="1"/>
+  <circle cx="195" cy="340" r="4.5" fill="#121316" stroke="#4a505b" stroke-width="1"/>
+
+  <!-- Subtle shoulder seam highlight -->
+  <path d="M 130 162 C 146 152 164 148 176 146" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+  <path d="M 270 162 C 254 152 236 148 224 146" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+</svg>

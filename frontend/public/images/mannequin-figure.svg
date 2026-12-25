@@ -1,0 +1,223 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 920" preserveAspectRatio="xMidYMax meet">
+  <defs>
+    <!-- Main body gradient: left darker, center light, right darker (3D effect) -->
+    <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="#c8c0b8"/>
+      <stop offset="22%"  stop-color="#e8e2dc"/>
+      <stop offset="50%"  stop-color="#f2ede8"/>
+      <stop offset="78%"  stop-color="#e8e2dc"/>
+      <stop offset="100%" stop-color="#c8c0b8"/>
+    </linearGradient>
+    <!-- Arms / sides: slightly darker -->
+    <linearGradient id="sideGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="#b8b0a8"/>
+      <stop offset="50%"  stop-color="#d8d0c8"/>
+      <stop offset="100%" stop-color="#b8b0a8"/>
+    </linearGradient>
+    <!-- Head radial gradient -->
+    <radialGradient id="headGrad" cx="45%" cy="38%" r="58%">
+      <stop offset="0%"   stop-color="#f5f1ee"/>
+      <stop offset="100%" stop-color="#ccc4bc"/>
+    </radialGradient>
+    <!-- Leg gradient -->
+    <linearGradient id="legGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="#c0b8b0"/>
+      <stop offset="30%"  stop-color="#e8e2dc"/>
+      <stop offset="70%"  stop-color="#e8e2dc"/>
+      <stop offset="100%" stop-color="#c0b8b0"/>
+    </linearGradient>
+    <!-- Dark shorts -->
+    <linearGradient id="shortsGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%"   stop-color="#2a2622"/>
+      <stop offset="100%" stop-color="#1a1612"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ═══════════ STAND ═══════════ -->
+  <rect x="186" y="850" width="28" height="58" rx="4" fill="#b0a8a0"/>
+  <ellipse cx="200" cy="908" rx="62" ry="12" fill="#a0988e"/>
+
+  <!-- ═══════════ HEAD ═══════════ -->
+  <!-- Hair -->
+  <ellipse cx="200" cy="66" rx="62" ry="46" fill="#1e1814"/>
+  <path d="M 142 72 Q 138 110 145 130 Q 158 90 200 82 Q 242 90 255 130 Q 262 110 258 72 Q 236 30 200 26 Q 164 30 142 72 Z" fill="#1e1814"/>
+  <!-- Face -->
+  <ellipse cx="200" cy="96" rx="58" ry="72" fill="url(#headGrad)"/>
+  <!-- Hair overlap at top -->
+  <ellipse cx="200" cy="52" rx="60" ry="40" fill="#1e1814"/>
+  <path d="M 142 60 Q 142 95 148 112 Q 162 70 200 65 Q 238 70 252 112 Q 258 95 258 60 Q 238 28 200 24 Q 162 28 142 60 Z" fill="#1e1814"/>
+  
+  <!-- Eyebrows -->
+  <path d="M 168 92 Q 180 86 190 90" stroke="#2a1e14" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M 210 90 Q 220 86 232 92" stroke="#2a1e14" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- Eyes -->
+  <ellipse cx="179" cy="102" rx="10" ry="7" fill="#2a2018"/>
+  <ellipse cx="221" cy="102" rx="10" ry="7" fill="#2a2018"/>
+  <ellipse cx="177" cy="100" rx="4"  ry="3"  fill="#f5f0e8"/>
+  <ellipse cx="219" cy="100" rx="4"  ry="3"  fill="#f5f0e8"/>
+  <!-- Nose -->
+  <path d="M 196 110 Q 190 128 185 134 Q 200 140 215 134 Q 210 128 204 110 Z" fill="#d8d0c8" stroke="#c8c0b8" stroke-width="0.5"/>
+  <!-- Lips -->
+  <path d="M 186 148 Q 200 155 214 148" stroke="#c0a898" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M 186 148 Q 200 143 214 148" stroke="#c8b0a8" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+  <!-- ═══════════ NECK ═══════════ -->
+  <path d="M 183 160 Q 180 184 182 208 L 218 208 Q 220 184 217 160 Q 200 165 183 160 Z" fill="#e5dfd8"/>
+
+  <!-- ═══════════ TORSO (shoulders → hips) ═══════════ -->
+  <!-- Main torso shape -->
+  <path d="
+    M 86 215
+    C 82 215 65 226 63 252
+    L 61 300
+    C 61 322 68 338 80 348
+    L 83 388
+    C 84 412 88 435 94 455
+    L 100 480
+    Q 100 485 102 490
+    L 104 495
+    C 116 510 132 518 150 520
+    L 150 468
+    C 136 464 124 454 118 440
+    L 114 400
+    C 114 376 120 360 130 350
+    L 134 310
+    C 134 288 150 268 168 260
+    L 183 208
+    L 217 208
+    L 232 260
+    C 250 268 266 288 266 310
+    L 270 350
+    C 280 360 286 376 286 400
+    L 282 440
+    C 276 454 264 464 250 468
+    L 250 520
+    C 268 518 284 510 296 495
+    L 298 490
+    Q 300 485 300 480
+    L 306 455
+    C 312 435 316 412 317 388
+    L 320 348
+    C 332 338 339 322 339 300
+    L 337 252
+    C 335 226 318 215 314 215
+    C 288 208 248 202 200 202
+    C 152 202 112 208 86 215
+    Z
+  " fill="url(#bodyGrad)"/>
+
+  <!-- ═══════════ LEFT ARM ═══════════ -->
+  <path d="
+    M 86 215
+    C 68 222 50 238 46 262
+    L 42 420
+    C 40 452 42 484 45 514
+    L 48 572
+    C 48 586 56 596 66 598
+    L 80 598
+    C 90 598 94 586 94 572
+    L 90 514
+    L 90 462
+    L 92 408
+    L 94 300
+    L 96 258
+    Z
+  " fill="url(#sideGrad)"/>
+  <!-- Left hand -->
+  <ellipse cx="68" cy="600" rx="15" ry="10" fill="#d4ccc4" transform="rotate(-8 68 600)"/>
+
+  <!-- ═══════════ RIGHT ARM ═══════════ -->
+  <path d="
+    M 314 215
+    C 332 222 350 238 354 262
+    L 358 420
+    C 360 452 358 484 355 514
+    L 352 572
+    C 352 586 344 596 334 598
+    L 320 598
+    C 310 598 306 586 306 572
+    L 310 514
+    L 310 462
+    L 308 408
+    L 306 300
+    L 304 258
+    Z
+  " fill="url(#sideGrad)"/>
+  <!-- Right hand -->
+  <ellipse cx="332" cy="600" rx="15" ry="10" fill="#d4ccc4" transform="rotate(8 332 600)"/>
+
+  <!-- ═══════════ SHORTS / BASE ═══════════ -->
+  <path d="
+    M 100 480
+    L 94 455
+    L 92 500
+    C 96 540 104 578 112 618
+    L 150 618
+    L 150 520
+    C 132 518 116 510 104 495
+    L 102 490
+    Z
+  " fill="url(#shortsGrad)"/>
+  <path d="
+    M 300 480
+    L 306 455
+    L 308 500
+    C 304 540 296 578 288 618
+    L 250 618
+    L 250 520
+    C 268 518 284 510 296 495
+    L 298 490
+    Z
+  " fill="url(#shortsGrad)"/>
+  <!-- Center shorts panel -->
+  <path d="
+    M 150 468
+    L 150 618
+    L 200 634
+    L 250 618
+    L 250 468
+    C 234 475 218 480 200 480
+    C 182 480 166 475 150 468
+    Z
+  " fill="url(#shortsGrad)"/>
+  <!-- Shorts elastic band -->
+  <rect x="92" y="455" width="216" height="14" rx="4" fill="#3a3430"/>
+
+  <!-- ═══════════ LEFT LEG ═══════════ -->
+  <path d="
+    M 112 618
+    C 106 648 104 678 104 708
+    L 102 790
+    C 101 814 103 834 106 850
+    L 148 850
+    C 151 834 153 814 152 790
+    L 152 708
+    C 152 678 150 648 150 618
+    Z
+  " fill="url(#legGrad)"/>
+  <!-- Left knee definition -->
+  <ellipse cx="128" cy="718" rx="22" ry="12" fill="#d0c8c0" opacity="0.5"/>
+  <!-- Left foot -->
+  <path d="M 104 848 L 150 848 L 154 870 Q 155 888 132 888 Q 100 888 100 870 Z" fill="#c8c0b8"/>
+
+  <!-- ═══════════ RIGHT LEG ═══════════ -->
+  <path d="
+    M 288 618
+    C 294 648 296 678 296 708
+    L 298 790
+    C 299 814 297 834 294 850
+    L 252 850
+    C 249 834 248 814 248 790
+    L 248 708
+    C 248 678 250 648 250 618
+    Z
+  " fill="url(#legGrad)"/>
+  <!-- Right knee definition -->
+  <ellipse cx="272" cy="718" rx="22" ry="12" fill="#d0c8c0" opacity="0.5"/>
+  <!-- Right foot -->
+  <path d="M 296 848 L 250 848 L 246 870 Q 245 888 268 888 Q 300 888 300 870 Z" fill="#c8c0b8"/>
+
+  <!-- ═══════════ COLLAR BONE / CHEST DETAIL ═══════════ -->
+  <path d="M 165 218 Q 200 228 235 218" stroke="#d8d0c8" stroke-width="1.5" fill="none" opacity="0.6"/>
+  <path d="M 155 230 Q 200 238 245 230" stroke="#d8d0c8" stroke-width="1" fill="none" opacity="0.4"/>
+</svg>

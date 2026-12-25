@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 700" width="300" height="700" style="background:#fff">
+  <defs>
+    <!-- Skin gradient -->
+    <linearGradient id="skin" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d4a07a"/>
+      <stop offset="40%" stop-color="#e8b48a"/>
+      <stop offset="100%" stop-color="#c99070"/>
+    </linearGradient>
+    <linearGradient id="skinV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e8b48a"/>
+      <stop offset="100%" stop-color="#c08060"/>
+    </linearGradient>
+    <!-- Torso gradient -->
+    <linearGradient id="torso" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#c8906a"/>
+      <stop offset="30%" stop-color="#e0a880"/>
+      <stop offset="50%" stop-color="#ebb890"/>
+      <stop offset="70%" stop-color="#e0a880"/>
+      <stop offset="100%" stop-color="#c8906a"/>
+    </linearGradient>
+    <linearGradient id="torsoV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#d8a075"/>
+      <stop offset="100%" stop-color="#c08060"/>
+    </linearGradient>
+    <!-- Hair -->
+    <linearGradient id="hair" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2a1a0e"/>
+      <stop offset="100%" stop-color="#1a0e06"/>
+    </linearGradient>
+    <!-- Underwear -->
+    <linearGradient id="boxer" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1a2240"/>
+      <stop offset="100%" stop-color="#0d1428"/>
+    </linearGradient>
+    <!-- Leg -->
+    <linearGradient id="leg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#c8906a"/>
+      <stop offset="50%" stop-color="#daa078"/>
+      <stop offset="100%" stop-color="#c08060"/>
+    </linearGradient>
+    <!-- Shadow filters -->
+    <filter id="soft" x="-10%" y="-5%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="2"/>
+    </filter>
+  </defs>
+
+  <!-- ═══════════════════════════════════════════
+       SHADOW under feet
+  ═══════════════════════════════════════════ -->
+  <ellipse cx="150" cy="692" rx="52" ry="6" fill="rgba(0,0,0,0.12)" filter="url(#soft)"/>
+
+  <!-- ═══════════════════════════════════════════
+       LEFT ARM (behind body)
+  ═══════════════════════════════════════════ -->
+  <!-- Upper left arm -->
+  <path d="M 92 198 C 72 200 60 220 58 260 C 56 290 60 310 68 328 C 72 320 80 318 86 322 C 82 304 78 284 80 258 C 82 232 90 214 100 204 Z" fill="url(#skin)"/>
+  <!-- Left forearm -->
+  <path d="M 68 328 C 60 340 54 360 52 380 C 50 400 54 418 60 428 C 66 420 72 418 76 420 C 72 410 68 395 70 378 C 72 362 76 344 86 322 C 80 318 72 320 68 328 Z" fill="url(#skin)"/>
+  <!-- Left hand -->
+  <ellipse cx="62" cy="435" rx="12" ry="16" fill="url(#skin)"/>
+  <path d="M 52 430 C 50 428 48 432 50 438 C 52 444 56 448 60 448" stroke="#c08060" stroke-width="1.5" fill="none"/>
+  <path d="M 50 436 C 48 434 46 438 48 444 C 50 450 55 453 59 452" stroke="#c08060" stroke-width="1.5" fill="none"/>
+  <path d="M 50 443 C 48 441 47 446 49 452 C 51 458 56 460 60 458" stroke="#c08060" stroke-width="1.5" fill="none"/>
+  <path d="M 52 450 C 51 449 50 453 52 458 C 54 463 58 464 62 462" stroke="#c08060" stroke-width="1.5" fill="none"/>
+
+  <!-- ═══════════════════════════════════════════
+       RIGHT ARM (behind body)
+  ═══════════════════════════════════════════ -->
+  <!-- Upper right arm -->
+  <path d="M 208 198 C 228 200 240 220 242 260 C 244 290 240 310 232 328 C 228 320 220 318 214 322 C 218 304 222 284 220 258 C 218 232 210 214 200 204 Z" fill="url(#skin)"/>
+  <!-- Right forearm -->
+  <path d="M 232 328 C 240 340 246 360 248 380 C 250 400 246 418 240 428 C 234 420 228 418 224 420 C 228 410 232 395 230 378 C 228 362 224 344 214 322 C 220 318 228 320 232 328 Z" fill="url(#skin)"/>
+  <!-- Right hand -->
+  <ellipse cx="238" cy="435" rx="12" ry="16" fill="url(#skin)"/>
+  <path d="M 248 430 C 250 428 252 432 250 438 C 248 444 244 448 240 448" stroke="#c08060" stroke-width="1.5" fill="none"/>
+  <path d="M 250 436 C 252 434 254 438 252 444 C 250 450 245 453 241 452" stroke="#c08060" stroke-width="1.5" fill="none"/>
+  <path d="M 250 443 C 252 441 253 446 251 452 C 249 458 244 460 240 458" stroke="#c08060" stroke-width="1.5" fill="none"/>
+  <path d="M 248 450 C 249 449 250 453 248 458 C 246 463 242 464 238 462" stroke="#c08060" stroke-width="1.5" fill="none"/>
+
+  <!-- ═══════════════════════════════════════════
+       TORSO
+  ═══════════════════════════════════════════ -->
+  <!-- Neck -->
+  <path d="M 136 118 C 136 110 138 100 150 98 C 162 100 164 110 164 118 L 162 148 C 155 152 145 152 138 148 Z" fill="url(#skinV)"/>
+  
+  <!-- Shoulders + torso shape -->
+  <path d="M 88 185 C 78 182 72 190 72 200 C 72 210 80 216 90 214 L 94 200 C 102 196 110 192 120 190 L 150 188 L 180 190 C 190 192 198 196 206 200 L 210 214 C 220 216 228 210 228 200 C 228 190 222 182 212 185 C 196 180 174 178 150 178 C 126 178 104 180 88 185 Z" fill="url(#torso)"/>
+  
+  <!-- Main torso body -->
+  <path d="M 94 200 C 88 220 86 250 88 280 C 90 310 94 330 100 345 L 150 350 L 200 345 C 206 330 210 310 212 280 C 214 250 212 220 206 200 C 196 196 174 194 150 194 C 126 194 104 196 94 200 Z" fill="url(#torso)"/>
+  
+  <!-- Chest muscles definition -->
+  <path d="M 112 210 C 110 220 112 232 118 238 C 126 244 136 244 142 240 C 146 236 148 228 146 218 C 136 214 122 212 112 210 Z" fill="rgba(0,0,0,0.06)"/>
+  <path d="M 188 210 C 190 220 188 232 182 238 C 174 244 164 244 158 240 C 154 236 152 228 154 218 C 164 214 178 212 188 210 Z" fill="rgba(0,0,0,0.06)"/>
+  <!-- Sternum line -->
+  <line x1="150" y1="200" x2="150" y2="338" stroke="rgba(0,0,0,0.07)" stroke-width="1.5"/>
+  <!-- Abs lines -->
+  <path d="M 132 265 C 136 263 150 263 168 265" stroke="rgba(0,0,0,0.08)" stroke-width="1.5" fill="none"/>
+  <path d="M 130 285 C 135 283 150 283 170 285" stroke="rgba(0,0,0,0.08)" stroke-width="1.5" fill="none"/>
+  <path d="M 128 305 C 134 303 150 303 172 305" stroke="rgba(0,0,0,0.08)" stroke-width="1.5" fill="none"/>
+  <path d="M 128 326 C 134 324 150 324 172 326" stroke="rgba(0,0,0,0.08)" stroke-width="1.5" fill="none"/>
+  <!-- Navel -->
+  <ellipse cx="150" cy="310" rx="4" ry="5" fill="rgba(0,0,0,0.12)"/>
+
+  <!-- ═══════════════════════════════════════════
+       UNDERWEAR / BOXER
+  ═══════════════════════════════════════════ -->
+  <path d="M 100 342 C 94 344 90 350 90 360 L 92 400 C 94 408 100 414 110 416 L 142 418 L 142 395 C 145 392 155 392 158 395 L 158 418 L 190 416 C 200 414 206 408 208 400 L 210 360 C 210 350 206 344 200 342 Z" fill="url(#boxer)"/>
+  <!-- Boxer waistband -->
+  <rect x="92" y="340" width="116" height="14" rx="2" fill="#243060"/>
+  <!-- Boxer pattern lines -->
+  <path d="M 100 360 L 100 415" stroke="rgba(255,255,255,0.08)" stroke-width="1" fill="none"/>
+  <path d="M 120 358 L 120 418" stroke="rgba(255,255,255,0.08)" stroke-width="1" fill="none"/>
+  <path d="M 180 360 L 180 415" stroke="rgba(255,255,255,0.08)" stroke-width="1" fill="none"/>
+  <path d="M 160 358 L 160 418" stroke="rgba(255,255,255,0.08)" stroke-width="1" fill="none"/>
+  <!-- Boxer logo area -->
+  <rect x="136" y="348" width="28" height="8" rx="1" fill="rgba(255,255,255,0.15)"/>
+
+  <!-- ═══════════════════════════════════════════
+       LEFT LEG
+  ═══════════════════════════════════════════ -->
+  <!-- Left thigh -->
+  <path d="M 92 414 C 84 416 80 425 80 440 L 82 500 C 84 520 88 540 94 556 L 112 560 C 118 544 122 524 122 504 L 122 442 C 122 428 118 418 108 415 Z" fill="url(#leg)"/>
+  <!-- Left shin -->
+  <path d="M 94 556 C 90 568 88 582 90 598 C 92 612 96 628 100 640 L 116 642 C 120 630 122 614 122 600 C 122 586 120 568 118 556 L 112 556 Z" fill="url(#leg)"/>
+  <!-- Left knee cap -->
+  <ellipse cx="108" cy="558" rx="14" ry="10" fill="#c89068"/>
+  <!-- Left foot -->
+  <path d="M 96 638 C 90 640 86 648 86 656 C 86 664 88 672 94 676 L 118 676 C 124 674 126 668 124 660 C 122 652 118 644 116 640 Z" fill="url(#skinV)"/>
+  <path d="M 86 670 C 80 674 78 682 84 686 L 118 686 C 124 682 122 674 118 672" fill="#c08060"/>
+
+  <!-- ═══════════════════════════════════════════
+       RIGHT LEG
+  ═══════════════════════════════════════════ -->
+  <!-- Right thigh -->
+  <path d="M 208 414 C 216 416 220 425 220 440 L 218 500 C 216 520 212 540 206 556 L 188 560 C 182 544 178 524 178 504 L 178 442 C 178 428 182 418 192 415 Z" fill="url(#leg)"/>
+  <!-- Right shin -->
+  <path d="M 206 556 C 210 568 212 582 210 598 C 208 612 204 628 200 640 L 184 642 C 180 630 178 614 178 600 C 178 586 180 568 182 556 L 188 556 Z" fill="url(#leg)"/>
+  <!-- Right knee cap -->
+  <ellipse cx="192" cy="558" rx="14" ry="10" fill="#c89068"/>
+  <!-- Right foot -->
+  <path d="M 204 638 C 210 640 214 648 214 656 C 214 664 212 672 206 676 L 182 676 C 176 674 174 668 176 660 C 178 652 182 644 184 640 Z" fill="url(#skinV)"/>
+  <path d="M 214 670 C 220 674 222 682 216 686 L 182 686 C 176 682 178 674 182 672" fill="#c08060"/>
+
+  <!-- ═══════════════════════════════════════════
+       HEAD
+  ═══════════════════════════════════════════ -->
+  <!-- Neck shadow -->
+  <ellipse cx="150" cy="150" rx="18" ry="8" fill="rgba(0,0,0,0.08)"/>
+  
+  <!-- Head shape -->
+  <ellipse cx="150" cy="78" rx="46" ry="52" fill="url(#skinV)"/>
+  
+  <!-- Hair -->
+  <path d="M 106 68 C 104 50 108 32 118 22 C 128 12 140 8 150 8 C 160 8 172 12 182 22 C 192 32 196 50 194 68 C 190 60 184 54 176 52 C 168 50 162 54 158 60 C 155 50 150 46 150 46 C 150 46 145 50 142 60 C 138 54 132 50 124 52 C 116 54 110 60 106 68 Z" fill="url(#hair)"/>
+  <path d="M 104 72 C 104 64 106 56 110 50 C 110 50 110 68 106 76 Z" fill="url(#hair)"/>
+  <path d="M 196 72 C 196 64 194 56 190 50 C 190 50 190 68 194 76 Z" fill="url(#hair)"/>
+  
+  <!-- Ear left -->
+  <ellipse cx="104" cy="82" rx="8" ry="11" fill="#d4a070"/>
+  <path d="M 107 76 C 110 80 110 86 107 90" stroke="#c08060" stroke-width="1.5" fill="none"/>
+  
+  <!-- Ear right -->
+  <ellipse cx="196" cy="82" rx="8" ry="11" fill="#d4a070"/>
+  <path d="M 193 76 C 190 80 190 86 193 90" stroke="#c08060" stroke-width="1.5" fill="none"/>
+  
+  <!-- Eyes -->
+  <!-- Left eye -->
+  <ellipse cx="134" cy="78" rx="10" ry="7" fill="#fff"/>
+  <ellipse cx="134" cy="79" rx="6" ry="5.5" fill="#5a3820"/>
+  <ellipse cx="134" cy="79" rx="4" ry="4" fill="#2a1a0e"/>
+  <ellipse cx="136" cy="77" rx="1.5" ry="1.5" fill="#fff"/>
+  <!-- Left eyebrow -->
+  <path d="M 122 68 C 126 64 134 63 142 65" stroke="#2a1a0e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- Left eyelid -->
+  <path d="M 124 76 C 128 72 140 72 144 76" stroke="#c08060" stroke-width="1" fill="none"/>
+  
+  <!-- Right eye -->
+  <ellipse cx="166" cy="78" rx="10" ry="7" fill="#fff"/>
+  <ellipse cx="166" cy="79" rx="6" ry="5.5" fill="#5a3820"/>
+  <ellipse cx="166" cy="79" rx="4" ry="4" fill="#2a1a0e"/>
+  <ellipse cx="168" cy="77" rx="1.5" ry="1.5" fill="#fff"/>
+  <!-- Right eyebrow -->
+  <path d="M 158 65 C 166 63 174 64 178 68" stroke="#2a1a0e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- Right eyelid -->
+  <path d="M 156 76 C 160 72 172 72 176 76" stroke="#c08060" stroke-width="1" fill="none"/>
+
+  <!-- Nose -->
+  <path d="M 150 82 C 148 88 144 92 142 96 C 146 99 154 99 158 96 C 156 92 152 88 150 82 Z" fill="#c89068"/>
+  <ellipse cx="145" cy="96" rx="5" ry="3.5" fill="#b87858"/>
+  <ellipse cx="155" cy="96" rx="5" ry="3.5" fill="#b87858"/>
+  
+  <!-- Mouth -->
+  <path d="M 138 108 C 142 112 150 114 162 108" stroke="#a06840" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M 140 108 C 144 106 150 105 160 108" stroke="#c08060" stroke-width="1" fill="none" stroke-linecap="round"/>
+
+  <!-- Beard / stubble -->
+  <path d="M 136 110 C 140 118 150 122 160 118 C 162 114 164 110 162 108 C 155 112 145 112 138 108 Z" fill="#8a5030" opacity="0.4"/>
+  <path d="M 118 90 C 116 96 116 104 118 110 C 120 108 122 104 122 100" fill="#8a5030" opacity="0.25"/>
+  <path d="M 182 90 C 184 96 184 104 182 110 C 180 108 178 104 178 100" fill="#8a5030" opacity="0.25"/>
+
+  <!-- ═══════════════════════════════════════════
+       MUSCLES / DETAILS
+  ═══════════════════════════════════════════ -->
+  <!-- Left deltoid highlight -->
+  <path d="M 88 185 C 78 192 72 205 74 218" stroke="rgba(255,255,255,0.2)" stroke-width="3" fill="none"/>
+  <!-- Right deltoid highlight -->
+  <path d="M 212 185 C 222 192 228 205 226 218" stroke="rgba(255,255,255,0.2)" stroke-width="3" fill="none"/>
+  
+  <!-- Collar bones -->
+  <path d="M 118 180 C 128 174 140 172 150 172" stroke="rgba(0,0,0,0.1)" stroke-width="2" fill="none"/>
+  <path d="M 182 180 C 172 174 160 172 150 172" stroke="rgba(0,0,0,0.1)" stroke-width="2" fill="none"/>
+</svg>
